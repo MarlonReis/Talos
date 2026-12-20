@@ -7,4 +7,3 @@ artifacts/
 *.local.json
 .idea/
 artifacts/
-examples/

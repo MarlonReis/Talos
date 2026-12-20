@@ -2,6 +2,22 @@
 
 # TalosStep
 
+[![CI](https://github.com/MarlonReis/Talos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MarlonReis/Talos/actions/workflows/ci.yml)
+[![Release](https://github.com/MarlonReis/Talos/actions/workflows/release.yml/badge.svg)](https://github.com/MarlonReis/Talos/actions/workflows/release.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMarlonReis%2FTalos%2Fbadges%2Fcoverage.json)](https://github.com/MarlonReis/Talos/actions/workflows/coverage.yml)
+[![Mutation score of Core and Gherkin](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMarlonReis%2FTalos%2Fbadges%2Fmutation.json)](https://github.com/MarlonReis/Talos/actions/workflows/mutation.yml)
+
+[![Vulnerabilities](https://github.com/MarlonReis/Talos/actions/workflows/vulnerabilities.yml/badge.svg?branch=main)](https://github.com/MarlonReis/Talos/actions/workflows/vulnerabilities.yml)
+[![CodeQL](https://github.com/MarlonReis/Talos/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/MarlonReis/Talos/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/MarlonReis/Talos?label=openssf%20scorecard)](https://scorecard.dev/viewer/?uri=github.com/MarlonReis/Talos)
+
+[![NuGet version](https://img.shields.io/nuget/vpre/TalosStep?label=nuget)](https://www.nuget.org/packages/TalosStep)
+[![NuGet downloads](https://img.shields.io/nuget/dt/TalosStep)](https://www.nuget.org/packages/TalosStep)
+[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![Windows 10 build 19041 or later](https://img.shields.io/badge/platform-Windows%2010%2B-0078D4)](#start)
+[![Last commit](https://img.shields.io/github/last-commit/MarlonReis/Talos)](https://github.com/MarlonReis/Talos/commits/main)
+[![Open issues](https://img.shields.io/github/issues/MarlonReis/Talos)](https://github.com/MarlonReis/Talos/issues)
+
 **Every step verified.**
 
 TalosStep is a C# framework for end-to-end tests of Windows applications. A test opens a WPF, WinForms or console program, acts on it like a user, checks the result and keeps masked screenshots and video when something goes wrong. When you need more, the same test can prepare the environment before the application starts and clean it up afterward, read its steps from an English Gherkin file and run under quality gates in CI.
