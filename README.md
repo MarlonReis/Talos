@@ -22,7 +22,7 @@
 
 TalosStep is a C# framework for end-to-end tests of Windows applications. A test opens a WPF, WinForms or console program, acts on it like a user, checks the result and keeps masked screenshots and video when something goes wrong. When you need more, the same test can prepare the environment before the application starts and clean it up afterward, read its steps from an English Gherkin file and run under quality gates in CI.
 
-> **Status: 0.2.0-preview.2, source preview.** The repository builds 13 projects, four of which are libraries you can pack locally. No public NuGet package exists and no release has been approved. The last measured revision passed 641 portable and 466 Windows tests with complete line, method, block and branch coverage on one Windows host. This checkout adds mutation tests, so the [test inventory](docs/test-inventory.json) now expects 671 portable and 515 Windows results. The portable suite passed on macOS. The current revision has not yet been run on Windows. See the [validation record](docs/validation.md) and the [acceptance matrix](docs/acceptance.md).
+> **Status: 0.1.0, source preview.** The repository builds 13 projects, four of which are libraries you can pack locally. No public NuGet package exists and no release has been approved. The last measured revision passed 641 portable and 466 Windows tests with complete line, method, block and branch coverage on one Windows host. This checkout adds mutation tests, so the [test inventory](docs/test-inventory.json) now expects 671 portable and 515 Windows results. The portable suite passed on macOS. The current revision has not yet been run on Windows. See the [validation record](docs/validation.md) and the [acceptance matrix](docs/acceptance.md).
 
 <a id="overview"></a>
 
@@ -1028,16 +1028,16 @@ if ($verificationExitCode -ne 0) { throw 'Inspect the run reports under artifact
 
 [release.yml](.github/workflows/release.yml) publishes the four libraries when you push a tag. NuGet.org trusts that workflow file, so no API key is stored.
 
-1. Change `Version` in `Directory.Build.props` and merge the change into `main`.
+1. Merge the change into `main`. The tag sets the version, so `Directory.Build.props` does not need to change.
 2. Start the Release workflow by hand on `main`. A manual run tests and packs, and publishes nothing.
-3. Tag the commit on `main` with the same version and push the tag:
+3. Tag the commit on `main` with the version you want to publish and push the tag:
 
 ```powershell
-git tag -a v0.2.0-preview.2 -m "TalosStep 0.2.0-preview.2"
-git push origin v0.2.0-preview.2
+git tag -a v0.1.0 -m "TalosStep 0.1.0"
+git push origin v0.1.0
 ```
 
-The run stops if the tag and the version differ, if the commit is not on `main`, or if a test or the clean consumer fails. Add required reviewers to the `nuget` environment in the repository settings to approve each release by hand. A version on NuGet.org cannot be replaced, only unlisted. The workflow does not run the mutation campaign or the other gates of the `release` mode.
+The run stops if the tag is not a version such as `v1.2.3` or `v1.2.3-preview.1`, if the commit is not on `main`, or if a test or the clean consumer fails. Add required reviewers to the `nuget` environment in the repository settings to approve each release by hand. A version on NuGet.org cannot be replaced, only unlisted. The workflow does not run the mutation campaign or the other gates of the `release` mode.
 
 <details>
 <summary>All build tool modes</summary>

@@ -11,7 +11,7 @@
     <IsPackable>false</IsPackable>
     <PathMap Condition="'$(TALOSSTEP_TRIAL)'=='1'">$(MSBuildThisFileDirectory)=/_/</PathMap>
     <Authors>TalosStep</Authors>
-    <Version>0.2.0-preview.2</Version>
+    <Version>0.1.0</Version>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <DebugType>portable</DebugType>
     <RepositoryType>git</RepositoryType>
