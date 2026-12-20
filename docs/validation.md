@@ -23,7 +23,7 @@ Windows 10.0.26300 with the .NET SDK 10.0.401, on a shared domain-joined worksta
 | Coverage | Passed | 100% of lines, methods, blocks and branches in all four production modules, with 0 gaps (table below). |
 | Local packages | Passed | Four `.nupkg` files. A clean consumer restored them and ran the valid case and the expected rejection. Nothing was published. |
 | Mutation | **Not run** | The official campaign has not run, so there is no score. The version 4 catalog has 923 mutants (256 in the portable scope). A development check on macOS saw 714 of them killed. See the mutation section and the open issues. |
-| CI pipeline | **Not run** | The repository has no pipeline definition, and the suite has not run on a CI agent. |
+| CI pipeline | **Not run** | A GitHub Actions workflow is now included, but it has not yet run on a CI agent. |
 | Acceptance review | **Pending** | All 38 rows have passing mapped checks in one run. A reviewer has not approved them. |
 
 ### Coverage by module
@@ -232,7 +232,7 @@ Only the attempt identity and package audit tests use `Operation_Condition_Expec
 
 1. **Mutation score is unmeasured.** See the mutation section. The campaign requires `TALOSSTEP_ISOLATED_AGENT=1` on a disposable Windows agent. This host is a shared domain-joined workstation with unrelated work open, so the flag was not set. A run builds and tests a copy of the repository per mutant, and every killed mutant gets two more confirmation trials. One Windows suite takes about four minutes here. Run `.\Verify.cmd all` on an isolated agent. The tool's own checks pass: the probe self-check shows identical behavior before and after rewriting, and the boundary demo shows a surviving mutant that a boundary test kills. Neither is a score.
 2. **No dedicated test desktop.** UI tests drive the real desktop. During this work one test input was corrupted by a stray character (`uC:\...`) that nothing in the repository can produce. Several earlier runs showed one intermittent UI timeout each. The last full runs were clean. Run the Windows suite on a dedicated, unattended session before relying on it for a release.
-3. **CI has not run.** The repository has no pipeline definition, and publication on a failing run was not confirmed.
+3. **CI has not run.** The GitHub Actions workflow is defined, but no CI run has confirmed the suite or report publication.
 4. **Acceptance rows need review.** A reviewer must approve each of the 38 rows for the exact revision. The statuses in `acceptance.md` are unchanged.
 5. **Optional Bash scripts** were not run against a real interpreter. Interpreter handling was tested with a stand-in executable.
 6. **Gherkin conformance.** The parser supports the documented English constructs. It has not passed the upstream conformance suite.

@@ -70,7 +70,7 @@
       "cleanConsumer": ["valid/attempt-01 Passed", "invalid/attempt-01 Passed"],
       "defectFixed": "The consumer restore used only the local feed and could not find the Microsoft Windows SDK pack. It now uses package source mapping so TalosStep packages come only from the local feed."
     },
-    "ci": { "status": "NotRun", "reason": "The repository has no pipeline definition, and publication on a failing run was not confirmed." }
+    "ci": { "status": "NotRun", "reason": "A GitHub Actions workflow is defined, but the suite and report publication have not been confirmed on a CI run." }
   },
   "acceptance": {
     "applicable": 38,
@@ -91,7 +91,7 @@
   "openIssues": [
     "Mutation score is unmeasured. 923 mutants exist in the version 4 catalog and the official campaign was not executed. 209 of them have never been seen killed and need Windows.",
     "No dedicated test desktop. A keystroke from outside the framework reached a test window once.",
-    "No CI pipeline is included and the suite has not run on a CI agent.",
+    "The CI workflow is included but has not run on a CI agent.",
     "The optional Bash scripts were not exercised against a real interpreter.",
     "Acceptance rows need a human review for the exact revision.",
     "docs/SHA256SUMS.txt is regenerated from the final tree and must be refreshed after any further change."

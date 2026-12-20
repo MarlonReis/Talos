@@ -978,13 +978,9 @@ There is no automatic retry. Rerun a failed case only after recording a known tr
 
 ### Step 2: run in a pipeline
 
-The repository has no pipeline definition. In the CI system you use, run one mode (`test`, `quality`, `all` or `release`) on a Windows agent, publish the TRX results and keep the reports and masked evidence even when a test fails:
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs the portable suite on Linux and the complete build and test suite on Windows for pull requests to `main`, pushes to `main` and manual runs. Both jobs use the pinned .NET SDK policy in `global.json`, locked NuGet restores, and the repository's build tool. The Windows job runs `Verify.cmd`, which builds Release, audits dependencies, runs both test suites and lifecycle checks, and writes TRX results and masked evidence under `artifacts/`. Reports are uploaded for 14 days even when a job fails.
 
-1. Use an agent with an unlocked, disposable interactive session.
-2. Install the approved SDK and the Windows media features.
-3. Run `bootstrap` once on a trusted machine, review the lock files and commit them.
-4. Set `TALOSSTEP_ISOLATED_AGENT` to 1 only on a disposable agent. For a release, set `BUILD_SOURCEVERSION` to the commit under test and `TALOSSTEP_REVIEWED_REVISION` to the revision that was reviewed.
-5. Restrict artifact downloads and never run untrusted pull requests on a privileged interactive agent.
+The Windows suite drives real desktop applications. If you replace the hosted runner with a self-hosted runner, use an unlocked, disposable interactive session and restrict it to trusted changes; do not run untrusted pull requests on a privileged interactive agent. The `all` and `release` modes additionally require an isolated Windows agent and are deliberately not run by the standard workflow.
 
 ### Step 3: measure quality
 
@@ -1477,7 +1473,7 @@ flowchart LR
 ### Known limitations
 
 - The last measured revision was built and tested on one shared Windows workstation. The current revision has not been run on Windows yet.
-- No CI pipeline is included, and the suite has not run on a CI agent.
+- The CI workflow is included, but it has not yet run on a CI agent.
 - The official mutation campaign has not run over the framework, so there is no mutation score. See the macOS check in the [validation record](docs/validation.md).
 - UI tests drive the real desktop. Input from another program or person can corrupt a run. Use a dedicated session.
 - Native providers can hang or reject PrintWindow, and no separate provider-host process is included, so a stalled provider can require restarting the agent.
