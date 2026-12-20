@@ -83,16 +83,28 @@ internal sealed class ElementLocator(Func<int?> pinnedProcess, Func<int, bool> a
         var match = locator.ToCondition();
         var pid = pinnedProcess();
         var filter = pid.HasValue ? new AndCondition(match, new PropertyCondition(UI.ProcessIdProperty, pid.Value)) : match;
-        IEnumerable<UI> candidates = UI.RootElement.FindAll(TreeScope.Children, filter).Cast<UI>();
-        // UI Automation parents an owned window under its owner, not under the desktop.
-        if (dialog) candidates = candidates.Concat(UI.FromHandle(mainWindow).FindAll(TreeScope.Children, filter).Cast<UI>())
-            .GroupBy(e => e.Current.NativeWindowHandle).Select(g => g.First());
+        IEnumerable<UI> candidates = dialog
+            ? OwnedWindows(mainWindow, locator)
+            : UI.RootElement.FindAll(TreeScope.Children, filter).Cast<UI>();
         return One(candidates.Where(e => locator.Accepts(e.Current.Name, e.Current.AutomationId)).Where(e =>
         {
             var handle = (nint)e.Current.NativeWindowHandle;
             return WindowRules.Qualifies(handle, () => Desktop.IsWindowVisible(handle), () => Desktop.IsIconic(handle),
                 () => allowed(e.Current.ProcessId), dialog, () => Desktop.GetWindow(handle, 4), mainWindow);
         }));
+    }
+
+    private IEnumerable<UI> OwnedWindows(nint owner, Locator locator)
+    {
+        for (nint handle = Desktop.GetWindow(owner, 0); handle != 0; handle = Desktop.GetWindow(handle, 2))
+        {
+            if (handle == owner || Desktop.GetWindow(handle, 4) != owner ||
+                !Desktop.IsWindowVisible(handle) || Desktop.IsIconic(handle)) continue;
+            uint thread = Desktop.GetWindowThreadProcessId(handle, out int processId);
+            if (!WindowRules.IsSameOwner(thread, processId, pinnedProcess(), allowed)) continue;
+            var window = UI.FromHandle(handle);
+            if (locator.Accepts(window.Current.Name, window.Current.AutomationId)) yield return window;
+        }
     }
 
     /// <summary>A control below <paramref name="root"/> that belongs to the pinned process and is on screen.</summary>
