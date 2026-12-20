@@ -5,7 +5,7 @@
 [![CI](https://github.com/MarlonReis/Talos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MarlonReis/Talos/actions/workflows/ci.yml)
 [![Release](https://github.com/MarlonReis/Talos/actions/workflows/release.yml/badge.svg)](https://github.com/MarlonReis/Talos/actions/workflows/release.yml)
 [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMarlonReis%2FTalos%2Fbadges%2Fcoverage.json)](https://github.com/MarlonReis/Talos/actions/workflows/coverage.yml)
-[![Mutation testing badge](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2FMarlonReis%2FProctoring-AI%2Fmaster)](https://dashboard.stryker-mutator.io/reports/github.com/MarlonReis/Proctoring-AI/master)
+[![Stryker dashboard](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2FMarlonReis%2FTalos%2Fmain)](https://dashboard.stryker-mutator.io/reports/github.com/MarlonReis/Talos/main)
 [![Mutation score of Core and Gherkin](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMarlonReis%2FTalos%2Fbadges%2Fmutation.json)](https://github.com/MarlonReis/Talos/actions/workflows/mutation.yml)
 [![Vulnerabilities](https://github.com/MarlonReis/Talos/actions/workflows/vulnerabilities.yml/badge.svg?branch=main)](https://github.com/MarlonReis/Talos/actions/workflows/vulnerabilities.yml)
 [![CodeQL](https://github.com/MarlonReis/Talos/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/MarlonReis/Talos/actions/workflows/codeql.yml)
