@@ -3,6 +3,7 @@
   "TalosStep.Gherkin": "production",
   "TalosStep.Lifecycle": "production",
   "TalosStep": "production",
+  "TalosStep.Windows": "production",
   "TalosStep.PayrollDemo": "example",
   "TalosStep.Consumer": "example",
   "TalosStep.Quality": "tool",

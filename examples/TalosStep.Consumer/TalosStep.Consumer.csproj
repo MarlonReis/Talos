@@ -6,7 +6,7 @@
     <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/TalosStep/TalosStep.csproj" Condition="'$(PackageSmoke)' != 'true'" />
-    <PackageReference Include="TalosStep" Version="$(Version)" Condition="'$(PackageSmoke)' == 'true'" />
+    <ProjectReference Include="../../src/TalosStep.Windows/TalosStep.Windows.csproj" Condition="'$(PackageSmoke)' != 'true'" />
+    <PackageReference Include="TalosStep.Windows" Version="$(Version)" Condition="'$(PackageSmoke)' == 'true'" />
   </ItemGroup>
 </Project>

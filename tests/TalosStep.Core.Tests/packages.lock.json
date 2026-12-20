@@ -100,10 +100,21 @@
         "resolved": "4.5.3",
         "contentHash": "2d9suQBg9VeZ9pAStOXLz6l7Co9olPnrb6PpMBadiOZ6ggQpDkKxYXV1Z86Z/7xRij/3/QnzmBEUJ5YgtR6WeQ=="
       },
+      "talosstep": {
+        "type": "Project",
+        "dependencies": {
+          "TalosStep.Core": "[0.1.0, )",
+          "TalosStep.Gherkin": "[0.1.0, )",
+          "TalosStep.Lifecycle": "[0.1.0, )"
+        }
+      },
       "talosstep.core": {
         "type": "Project"
       },
       "talosstep.gherkin": {
+        "type": "Project"
+      },
+      "talosstep.lifecycle": {
         "type": "Project"
       },
       "talosstep.mutation": {

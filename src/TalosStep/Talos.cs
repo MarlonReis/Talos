@@ -1,6 +1,6 @@
 namespace TalosStep;
 
-/// <summary>Entry points for new, configured and externally owned Windows applications.</summary>
+/// <summary>Entry points for new, configured and externally owned desktop applications. The desktop backend of the system runs them.</summary>
 public static class Talos
 {
     public static SuiteBuilder Configure(string? configurationPath=null)=>new(configurationPath);
@@ -57,9 +57,9 @@ public sealed class SuiteBuilder
         if(_executor!=null && _sessions!=null) throw new InvalidOperationException("Choose either an executor or sessions, not both.");
         _settings.Validate(attach,_executor!=null || _sessions!=null);
         if(attach && _lifecycle!=null) throw new ArgumentException("An attached process cannot own a launch plan.");
-        return new(_settings,_executor??(_sessions!=null ? new PlanRunner(_sessions,_settings.ToLimits(),_time,_wait) : new WindowsExecutor(_settings,_args.ToArray(),attach,
+        return new(_settings,_executor??(_sessions!=null ? new PlanRunner(_sessions,_settings.ToLimits(),_time,_wait) : DesktopBackends.Resolve().Create(new(_settings,_args.ToArray(),attach,
             _lifecycle??ApplicationLifecycle.Configure().Timeouts(TimeSpan.FromMilliseconds(_settings.AttemptTimeoutMs),
-                TimeSpan.FromSeconds(30),TimeSpan.FromSeconds(15)).Build(),_masks.ToArray(),_time,_wait)));
+                TimeSpan.FromSeconds(30),TimeSpan.FromSeconds(15)).Build(),_masks.ToArray(),_time,_wait))));
     }
 }
 

@@ -282,7 +282,7 @@ public sealed class MutationScopeAndCatalogTests
     public void Modules_FromTheManifest_AreTheProductionOnesInOrder()
     {
         var modules = ProductionManifest.Modules(FindRoot());
-        CollectionAssert.AreEqual(new[] { "TalosStep", "TalosStep.Core", "TalosStep.Gherkin", "TalosStep.Lifecycle" }, modules);
+        CollectionAssert.AreEqual(new[] { "TalosStep", "TalosStep.Core", "TalosStep.Gherkin", "TalosStep.Lifecycle", "TalosStep.Windows" }, modules);
     }
 
     [TestMethod]
