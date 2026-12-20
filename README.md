@@ -1008,6 +1008,21 @@ Remove-Item Env:TALOSSTEP_ISOLATED_AGENT
 if ($verificationExitCode -ne 0) { throw 'Inspect the run reports under artifacts.' }
 ```
 
+### Step 5: publish a version to NuGet.org
+
+[release.yml](.github/workflows/release.yml) publishes the four libraries when you push a tag. NuGet.org trusts that workflow file, so no API key is stored.
+
+1. Change `Version` in `Directory.Build.props` and merge the change into `main`.
+2. Start the Release workflow by hand on `main`. A manual run tests and packs, and publishes nothing.
+3. Tag the commit on `main` with the same version and push the tag:
+
+```powershell
+git tag -a v0.2.0-preview.2 -m "TalosStep 0.2.0-preview.2"
+git push origin v0.2.0-preview.2
+```
+
+The run stops if the tag and the version differ, if the commit is not on `main`, or if a test or the clean consumer fails. Add required reviewers to the `nuget` environment in the repository settings to approve each release by hand. A version on NuGet.org cannot be replaced, only unlisted. The workflow does not run the mutation campaign or the other gates of the `release` mode.
+
 <details>
 <summary>All build tool modes</summary>
 
