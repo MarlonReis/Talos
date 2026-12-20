@@ -55,6 +55,17 @@ public sealed class DesktopBackendTests
         Assert.IsNotNull(suite.Direct());
     }
 
+    [TestMethod]
+    public async Task Run_AClickInADialogInsideAPanel_ReachesTheSessionWithBothScopesInOrder()
+    {
+        var session = InMemorySession.Immediate();
+        var suite = Talos.Configure().WithSessions(new InMemorySessions(session)).Build();
+        var result = await suite.Direct().Within("#Orders", panel => panel.InDialog("Confirm", dialog => dialog.Click("#Save"))).RunAsync();
+        Assert.AreEqual(Outcome.Passed, result.Status);
+        var click = session.Seen.Single();
+        CollectionAssert.AreEqual(new[] { new Scope("#Orders", false), new Scope("Confirm", true) }, click.Scopes.ToArray());
+    }
+
     private sealed class NoSessions : IUiSessionFactory
     {
         public ValueTask<IUiSession> OpenAsync(AttemptId attempt, CancellationToken token) => throw new NotSupportedException();

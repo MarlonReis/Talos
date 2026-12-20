@@ -11,6 +11,9 @@ if(mode is not ("bootstrap" or "core" or "test" or "trial" or "trial-core" or "q
     throw new ArgumentException("Expected bootstrap, core, test, trial, trial-core, quality, pack, mutation, audit, all or release.");
 // trial-core is a mutation trial that builds and runs only the portable suite. It never touches a window or a desktop.
 bool portableTrial=mode=="trial-core";
+// The desktop suite, the lifecycle checks, packaging and the full mutation campaign drive real Windows applications. On Linux and macOS the
+// same modes build everything and run, measure and mutate the portable part, and the report says that the desktop part was not run.
+bool desktop=OperatingSystem.IsWindows();
 bool trial=mode=="trial" || portableTrial;
 string run=Directory.CreateDirectory(trial ? args[1] : Path.Combine(root,"artifacts",DateTime.UtcNow.ToString("yyyyMMddTHHmmssfff",
     System.Globalization.CultureInfo.InvariantCulture)+"-"+Guid.NewGuid().ToString("N")[..6])).FullName;
@@ -67,7 +70,7 @@ finally
     bool accepted=mode=="release" && failures.Count==0 && audited && compiled && tests && coverage && mutation && packed && acceptedRequirements;
     var status=accepted ? "Passed" : exit!=0 ? "Failed" : "Pending";
     var report=new { status, mode,revision,os=Environment.OSVersion.ToString(),architecture=System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString(),
-        config, modules, restored,compiled,audited,tests,coverage,mutation,packed,acceptedRequirements,emptyFilter,categoriesChecked,failures, run,files,requirements,evidence };
+        desktopSuite=desktop ? "run" : "not run: needs Windows", config, modules, restored,compiled,audited,tests,coverage,mutation,packed,acceptedRequirements,emptyFilter,categoriesChecked,failures, run,files,requirements,evidence };
     File.WriteAllText(Path.Combine(run,"release-check.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions {WriteIndented=true}));
     File.WriteAllText(Path.Combine(run,"summary.md"),$"# TalosStep {mode}\n\nRelease status: {status}\n\nRevision: {revision}\n\n"+
         string.Join("\n",failures.Select(x=>"- "+x))+
@@ -85,11 +88,13 @@ async Task<int> MainAsync()
     string target=mode=="core" || portableTrial?"tests/TalosStep.Core.Tests/TalosStep.Core.Tests.csproj":"TalosStep.slnx";
     bool bootstrap=mode=="bootstrap";
     if(!trial) await Dotnet(["--info"],"sdk");
-    if(mode!="core" && !portableTrial && !OperatingSystem.IsWindows())
+    if(!desktop && (mode is "trial" or "pack" or "all" or "release" || category!=null))
     {
-        Fail("An interactive Windows agent is required. The core mode is portable.");
+        Fail("The "+(category!=null ? "category filter" : mode+" mode")+" needs an interactive Windows agent. On this system use test, quality or mutation portable.");
         return 1;
     }
+    // Windows projects still compile here, against the official targeting packs, so a change that breaks them is seen on every system.
+    if(!desktop) Environment.SetEnvironmentVariable("EnableWindowsTargeting","true");
     string[] restore=bootstrap ? ["restore",target,"--use-lock-file","--force-evaluate"] : ["restore",target,"--locked-mode"];
     if((mode=="core" || portableTrial) && !File.Exists("tests/TalosStep.Core.Tests/packages.lock.json"))
         restore=["restore",target,"--use-lock-file"];
@@ -101,8 +106,7 @@ async Task<int> MainAsync()
     if(compiled && (mode=="core" || portableTrial))
     {
         // The portable suite also checks the mutation catalog of every production module, and that needs each module built. Nothing built here runs.
-        if(!OperatingSystem.IsWindows()) Environment.SetEnvironmentVariable("EnableWindowsTargeting","true");
-        const string production="src/TalosStep/TalosStep.csproj";
+        const string production="src/TalosStep.Windows/TalosStep.Windows.csproj";
         compiled=await Dotnet(["restore",production,"--locked-mode"],"restore-production")==0 &&
             await Dotnet(["build",production,"-c",config,"--no-restore"],"compile-production")==0;
     }
@@ -129,30 +133,30 @@ async Task<int> MainAsync()
     }
     if(mode=="mutation") {mutation=await MutateAsync();return mutation?0:1;}
     bool measure=mode is "quality" or "release" or "all";
-    if(measure)
+    if(measure && desktop)
     {
         (emptyFilter,categoriesChecked)=await VerifySelectionAsync();
         if(!emptyFilter || !categoriesChecked) Fail("Empty selection or filtered discovery failed.");
     }
     bool collect=measure || (trial && Environment.GetEnvironmentVariable("TALOSSTEP_BASELINE_COVERAGE")=="1");
     var portable=category!=null || await SuiteAsync("Core",collect);
-    var desktop=await SuiteAsync("Windows",collect);
+    var windows=!desktop || await SuiteAsync("Windows",collect);
     var standalone=new List<string>{"run","--project","tests/TalosStep.Lifecycle.Checks","-c",config,"--no-build"};
     if(Environment.GetEnvironmentVariable("TALOSSTEP_BASH") is {Length:>0} bash)
         standalone.AddRange(["--","--bash",bash]);
-    bool lifecycle=trial || category!=null || await Dotnet(standalone.ToArray(),"lifecycle")==0;
-    lifecycleRan=!trial && category==null && lifecycle;
-    tests=portable && desktop && lifecycle;
+    bool lifecycle=trial || category!=null || !desktop || await Dotnet(standalone.ToArray(),"lifecycle")==0;
+    lifecycleRan=desktop && !trial && category==null && lifecycle;
+    tests=portable && windows && lifecycle;
     if(!tests) {Fail("Test suite failed.");return 1;}
     if(!measure) return 0;
     var probeDir=Path.Combine(run,"probe-run");
-    var probes=await Dotnet([mutator,"probes",probeDir],"probes")==0;
+    var probes=await Dotnet(desktop ? [mutator,"probes",probeDir] : [mutator,"probes",probeDir,"--scope","portable"],"probes")==0;
     if(probes)
     {
         foreach(var path in Directory.GetFiles(probeDir).Where(x=>x.EndsWith(".hits",StringComparison.Ordinal) || x.EndsWith(".branches",StringComparison.Ordinal)))
             File.Copy(path,Path.Combine(run,Path.GetFileName(path)));
     }
-    coverage=await Dotnet([quality,"coverage",run],"coverage")==0 && probes;
+    coverage=await Dotnet(desktop ? [quality,"coverage",run] : [quality,"coverage",run,"portable"],"coverage")==0 && probes;
     if(!coverage) Fail("Coverage is incomplete.");
     if(mode is "all" or "release")
     {
@@ -248,6 +252,11 @@ async Task<bool> MutateAsync()
     var extra=mode=="mutation" ? args.Skip(1).ToList() : [];
     string scope=extra.FirstOrDefault(a=>a is "portable" or "full") ?? "full";
     extra.Remove(scope);
+    if(scope=="full" && !desktop)
+    {
+        Fail("The full mutation campaign runs the desktop suite and needs Windows. On this system use mutation portable.");
+        return false;
+    }
     if(scope=="full" && Environment.GetEnvironmentVariable("TALOSSTEP_ISOLATED_AGENT")!="1")
     {
         Fail("Mutation requires an explicitly isolated Windows test agent.");

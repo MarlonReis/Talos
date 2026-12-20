@@ -35,9 +35,9 @@ public static class CoverageGate
 
     // Native XML reports can carry cumulative block counts but no block identities.
     // Accept a complete run per method. Never sum overlapping block counts.
-    public static bool Analyze(string root, string run)
+    public static bool Analyze(string root, string run, bool portable = false)
     {
-        var modules = Inventory.Production(root);
+        var modules = Inventory.Gated(root, portable);
         var reports = Directory.EnumerateFiles(run, "*.coverage.xml", SearchOption.AllDirectories).ToArray();
         if (reports.Length == 0) throw CoverageDiagnostics.Failure(CoverageDiagnostics.ReportMissing, "Coverage report is missing.");
         string marker = Path.Combine(run, "run.started");

@@ -20,4 +20,19 @@ public static class Inventory
             throw new InvalidDataException("Missing production module.");
         return modules;
     }
+
+    /// <summary>
+    /// Production modules that the portable suite tests completely by itself. Off Windows the desktop suite cannot run, so only these modules
+    /// are held to the coverage gate there. The mutation tool keeps the same list for its portable scope, and a test keeps the two equal.
+    /// </summary>
+    public static readonly string[] PortableModules = ["TalosStep.Core", "TalosStep.Gherkin"];
+
+    /// <summary>The modules a coverage run must prove: every production module, or the portable ones when only the portable suite ran.</summary>
+    public static string[] Gated(string root, bool portable)
+    {
+        var production = Production(root);
+        if (!portable) return production;
+        if (PortableModules.Except(production).Any()) throw new InvalidDataException("A portable module is not in production.json.");
+        return [.. PortableModules];
+    }
 }
