@@ -135,6 +135,15 @@ jobs:
         env:
           BUILD_SOURCEVERSION: ${{ github.sha }}
 
+      # The same results in the public report schema, for the Stryker dashboard. Only a complete campaign has one.
+      - name: Write the dashboard report
+        if: ${{ !cancelled() && hashFiles('campaign/mutation-summary.json') != '' }}
+        shell: pwsh
+        run: |
+          if ((Get-Content campaign/mutation-summary.json -Raw | ConvertFrom-Json).partial) { Write-Output 'The campaign is partial.'; exit 0 }
+          dotnet tools/TalosStep.Mutation/bin/Release/net10.0/TalosStep.Mutation.dll dashboard campaign/mutation-report.json campaign/mutation-summary.json
+          exit $LASTEXITCODE
+
       - name: Upload reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -179,6 +188,33 @@ jobs:
           if [ "$killed" -eq "$generated" ]; then color=brightgreen; elif [ $((killed * 10)) -ge $((generated * 9)) ]; then color=green; else color=orange; fi
           echo "message=$percent% ($killed/$generated)" >> "$GITHUB_OUTPUT"
           echo "color=$color" >> "$GITHUB_OUTPUT"
+
+  dashboard:
+    name: Stryker dashboard
+    needs: campaign
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Download reports
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mutation
+          path: campaign
+
+      # The key comes from the dashboard, after the repository is enabled there. Without it, nothing is sent.
+      - name: Send the report
+        env:
+          API_KEY: ${{ secrets.STRYKER_DASHBOARD_API_KEY }}
+        run: |
+          if [ -z "$API_KEY" ]; then echo '::notice::Add the STRYKER_DASHBOARD_API_KEY secret to send the report to the Stryker dashboard.'; exit 0; fi
+          if [ ! -f campaign/mutation-report.json ]; then echo 'No complete campaign to send.'; exit 0; fi
+          curl --fail-with-body --silent --show-error -X PUT \
+            "https://dashboard.stryker-mutator.io/api/reports/github.com/$GITHUB_REPOSITORY/main" \
+            -H 'Content-Type: application/json' -H "X-Api-Key: $API_KEY" \
+            --data-binary @campaign/mutation-report.json
 
   badge:
     name: Mutation badge

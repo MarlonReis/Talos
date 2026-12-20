@@ -2,10 +2,12 @@ using System.Diagnostics;
 using System.Globalization;
 using TalosStep.Mutation;
 
-const string usage = "inventory|probes|campaign|demo|self-check <output-directory> [limit] [--scope portable|full] [--previous <mutants.json>] [--justification <text-file>] [--resume] [--shard <part>/<parts>] [--join <folder>]";
-if (args.Length < 2 || args[0] is not ("campaign" or "probes" or "inventory" or "demo" or "self-check"))
+const string usage = "dashboard <report-file> <mutation-summary.json> | inventory|probes|campaign|demo|self-check <output-directory> [limit] [--scope portable|full] [--previous <mutants.json>] [--justification <text-file>] [--resume] [--shard <part>/<parts>] [--join <folder>]";
+if (args.Length < 2 || args[0] is not ("campaign" or "probes" or "inventory" or "demo" or "self-check" or "dashboard"))
     throw new ArgumentException(usage);
 var root = Environment.CurrentDirectory;
+if (args[0] == "dashboard")
+    return args.Length == 3 ? DashboardReport.Run(Path.GetFullPath(args[1]), args[2], root) : throw new ArgumentException(usage);
 var report = Directory.CreateDirectory(Path.GetFullPath(args[1])).FullName;
 if (args[0] == "demo") return BoundaryExample.Run(report);
 if (args[0] is "probes" or "self-check")
