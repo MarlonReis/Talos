@@ -8,10 +8,10 @@ The operators, the ID recipe and the `Rules` list are those of version 3, with o
 
 | Scope | Mutants | Modules |
 |---|---|---|
-| `full` | 924 | TalosStep 499, TalosStep.Lifecycle 169, TalosStep.Gherkin 190, TalosStep.Core 66 |
+| `full` | 929 | TalosStep.Windows 328, TalosStep 176, TalosStep.Lifecycle 169, TalosStep.Gherkin 190, TalosStep.Core 66 |
 | `portable` | 256 | TalosStep.Gherkin 190, TalosStep.Core 66 |
 
-These are the counts of the current revision. By operator: 340 `ReplaceOperator`, 168 `NegateCondition`, 134 `ChangeConstant`, 128 `FlipBoolean`, 106 `RemoveCall` and 47 `DefaultReturn`.
+These are the counts of the current revision. The desktop backend now lives in its own module, `TalosStep.Windows`, so the 499 mutants of the former `TalosStep` module are split between the two. The rules did not change and no mutant was removed. The catalog grew by five: the four of the backend lookup in `TalosStep/DesktopBackend.cs` and one in the builder that calls it. A mutant ID includes its file, so the moved files have new IDs and a campaign saved before the split cannot be resumed. By operator: 340 `ReplaceOperator`, 168 `NegateCondition`, 134 `ChangeConstant`, 128 `FlipBoolean`, 106 `RemoveCall` and 47 `DefaultReturn`.
 
 ### Why version 4 is smaller than version 3 (969 to 923)
 

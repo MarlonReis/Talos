@@ -1,6 +1,6 @@
 # TalosStep architecture
 
-The portable core owns attempt identity, commands, polling and result contracts. Gherkin only parses and binds business steps. Neither references Windows. TalosStep is the Windows composition root. It combines the lifecycle, an MTA automation worker, window capture and the fluent entry point. The generator is a build tool, not a runtime dependency. Both test projects use the Microsoft test runner. The consumer exercises the project or isolated local packages.
+The portable core owns attempt identity, commands, polling and result contracts. Gherkin only parses and binds business steps. Neither references Windows. TalosStep is the portable composition root: the fluent entry point, settings and evidence, on `net10.0`. TalosStep.Windows is the desktop backend for Windows. It combines the lifecycle, an MTA automation worker and window capture, and TalosStep finds it by name only on Windows. The generator is a build tool, not a runtime dependency. Both test projects use the Microsoft test runner. The consumer exercises the project or isolated local packages.
 
 | Principle | Design decision | Verification |
 |---|---|---|
@@ -25,6 +25,15 @@ The fluent types only build a plan in memory. `RunAsync` hands the plan to an `I
 | Liskov substitution | `PlanRunner` and `WindowsExecutor` are interchangeable behind `IPlanExecutor` and report the same status for the same failure | Both use `OutcomeMap`. The fluent API runs on either executor |
 | Interface segregation | A session only answers queries and can be released. A factory only opens it. A strategy only returns a pause | The in-memory adapters are about 30 lines |
 | Dependency inversion | The runner takes the sessions, the limits, the clock and the strategy from outside. It never touches Windows | The runner tests need no desktop and move time by hand |
+
+## Desktop backends
+
+`TalosStep` targets `net10.0` and never references a backend, so it builds, runs and is measured on Windows, Linux and macOS. `DesktopBackends.Resolve` looks up `TalosStep.WindowsBackend, TalosStep.Windows` by name, and only on Windows. Without a backend, `Build()` fails with a message that names `WithSessions` and `WithExecutor`, which run the same plans through `PlanRunner`. The system test and the type lookup are arguments of an internal overload, so every branch is tested on every system.
+
+| Principle | Decision | Verification |
+|---|---|---|
+| Dependency inversion | The portable library depends on `IDesktopBackend`. The Windows package implements it | The portable suite resolves a fake backend; the Windows suite resolves the real one |
+| Open/closed | A backend for another system is a new package with its own `IDesktopBackend`. The portable library and the fluent API are not edited | Only `DesktopBackends.Resolve` names a backend |
 
 The first failure of an attempt is the cause. Later failures, for example while releasing the session, are warnings. A step gets the smaller of its own limit and the time left in the attempt, and a step that would finish exactly at its limit counts as timed out. An action that may already have been sent is never sent again, and a plan is never repeated automatically.
 
