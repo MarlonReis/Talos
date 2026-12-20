@@ -8,6 +8,9 @@ internal static class Desktop
 {
     [DllImport("user32.dll")] private static extern nint OpenInputDesktop(uint flags,bool inherit,uint access);
     [DllImport("user32.dll")] private static extern bool CloseDesktop(nint handle);
+    [DllImport("kernel32.dll")] private static extern nint GetCurrentProcess();
+    [DllImport("kernel32.dll",SetLastError=true)] private static extern bool DuplicateHandle(
+        nint sourceProcess,nint sourceHandle,nint targetProcess,out nint targetHandle,uint desiredAccess,bool inherit,uint options);
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] private static extern bool GetUserObjectInformation(nint handle,int index,
         System.Text.StringBuilder name,int length,out int size);
     [DllImport("user32.dll")] internal static extern uint GetWindowThreadProcessId(nint window,out int pid);
@@ -40,7 +43,18 @@ internal static class Desktop
     internal static string? NameOrNull(bool succeeded,System.Text.StringBuilder name)=>succeeded ? name.ToString() : null;
 
     // No hooks from other accounts, not inherited by child processes, and only the right to read objects.
-    internal static nint OpenInput()=>OpenInputDesktop(0,false,1);
+    internal static nint OpenInput()
+    {
+        nint desktop=OpenInputDesktop(0,false,1);
+        if(desktop==0) return 0;
+        if(!DuplicateHandle(GetCurrentProcess(),desktop,GetCurrentProcess(),out var readOnly,1,false,0))
+        {
+            CloseDesktop(desktop);
+            return 0;
+        }
+        CloseDesktop(desktop);
+        return readOnly;
+    }
     internal static void CloseInput(nint handle)=>CloseDesktop(handle);
 
     internal static void AssertInteractive()

@@ -107,18 +107,18 @@ internal static class Program
         var localized = new Button { Content = "Validação", HorizontalAlignment = HorizontalAlignment.Left };
         Id(localized, "Localized");
         content.Children.Add(localized);
-        content.Children.Add(Panel("Address", addressCount, addressStatus, () =>
+        content.Children.Add(Panel("Address", addressCount, addressStatus, owner =>
         {
-            if (Confirm())
+            if (Confirm(owner))
             {
                 addressSaves++;
                 addressCount.Text = $"Address saves: {addressSaves}";
                 addressStatus.Text = "Address saved";
             }
         }));
-        content.Children.Add(Panel("Contact", contactCount, contactStatus, () =>
+        content.Children.Add(Panel("Contact", contactCount, contactStatus, owner =>
         {
-            if (Confirm())
+            if (Confirm(owner))
             {
                 contactSaves++;
                 contactCount.Text = $"Contact saves: {contactSaves}";
@@ -128,11 +128,12 @@ internal static class Program
         return CreateWindow("Registration", content);
     }
 
-    private static GroupBox Panel(string name, TextBlock count, TextBlock status, Action save)
+    private static GroupBox Panel(string name, TextBlock count, TextBlock status, Action<Window> save)
     {
         var body = new StackPanel();
         var button = new Button { Content = "Save", HorizontalAlignment = HorizontalAlignment.Left };
-        button.Click += (_, _) => button.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(save));
+        button.Click += (_, _) => button.Dispatcher.BeginInvoke(DispatcherPriority.Background,
+            new Action(() => save(Window.GetWindow(button) ?? throw new InvalidOperationException("The save button has no window."))));
         body.Children.Add(button);
         body.Children.Add(count);
         body.Children.Add(status);
@@ -141,13 +142,13 @@ internal static class Program
         return panel;
     }
 
-    private static bool Confirm()
+    private static bool Confirm(Window owner)
     {
         var yes = new Button { Content = "Yes", MinWidth = 80, HorizontalAlignment = HorizontalAlignment.Center };
         var dialog = new Window
         {
             Title = "Confirmation",
-            Owner = Application.Current.MainWindow,
+            Owner = owner,
             Width = 240,
             Height = 120,
             ResizeMode = ResizeMode.NoResize,
@@ -168,7 +169,7 @@ internal static class Program
         var locked = new TextBox { Text = "fixed", IsReadOnly = true };
         Id(locked, "Locked");
 
-        var countries = new ComboBox { MinWidth = 160 };
+        var countries = new ListBox { MinWidth = 160, Height = 60 };
         Id(countries, "Countries");
         foreach (var country in new[] { "Brazil", "Chile", "Peru" }) countries.Items.Add(country);
         countries.SelectionChanged += (_, _) =>
@@ -180,7 +181,7 @@ internal static class Program
         Id(agree, "Agree");
         agree.Checked += (_, _) => state.Text = "Agree on";
         agree.Unchecked += (_, _) => state.Text = "Agree off";
-        var maybe = new CheckBox { Content = "Maybe", IsThreeState = true };
+        var maybe = new CheckBox { Content = "Maybe", IsThreeState = true, IsChecked = null };
         Id(maybe, "Maybe");
 
         var disabled = new Button { Content = "Disabled", IsEnabled = false };
@@ -214,8 +215,8 @@ internal static class Program
             ["Contact"] = contactCount
         };
         var panels = new StackPanel();
-        panels.Children.Add(Panel("Address", addressCount, addressStatus, () => Save("Address")));
-        panels.Children.Add(Panel("Contact", contactCount, contactStatus, () => Save("Contact")));
+        panels.Children.Add(Panel("Address", addressCount, addressStatus, owner => Save("Address", owner)));
+        panels.Children.Add(Panel("Contact", contactCount, contactStatus, owner => Save("Contact", owner)));
 
         var notice = new Button { Content = "Open notice" };
         Id(notice, "Notice");
@@ -247,11 +248,12 @@ internal static class Program
         body.Children.Add(scroll);
         body.Children.Add(panels);
         var window = CreateWindow("Controls", new ScrollViewer { Content = body });
+        window.Height = 720;
         notice.Click += (_, _) => notice.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(ShowNotice));
 
-        void Save(string panel)
+        void Save(string panel, Window owner)
         {
-            if (!Confirm()) return;
+            if (!Confirm(owner)) return;
             saveCounts[panel]++;
             counters[panel].Text = $"{panel} saves: {saveCounts[panel]}";
             saveStatus[panel].Text = $"{panel} saved";
