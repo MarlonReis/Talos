@@ -70,6 +70,22 @@ jobs:
         env:
           BUILD_SOURCEVERSION: ${{ github.sha }}
 
+      # GitHub shows at most ten annotations per step. The full list is in the uploaded TRX files.
+      - name: List failed tests
+        if: ${{ failure() }}
+        shell: pwsh
+        run: |
+          $failed = foreach ($file in Get-ChildItem artifacts/*/*/*.trx -ErrorAction SilentlyContinue) {
+            ([xml](Get-Content $file -Raw)).SelectNodes("//*[local-name()='UnitTestResult'][@outcome!='Passed']")
+          }
+          Write-Output "Tests that did not pass: $(@($failed).Count)"
+          foreach ($test in $failed | Select-Object -First 10) {
+            $node = $test.SelectSingleNode(".//*[local-name()='Message']")
+            $reason = if ($node) { ($node.InnerText -replace '\s+', ' ').Trim() } else { $test.outcome }
+            if ($reason.Length -gt 400) { $reason = $reason.Substring(0, 400) }
+            Write-Output "::error title=$($test.testName -replace '[,:%]', ' ')::$($reason -replace '%', '%25')"
+          }
+
       - name: Upload test reports and evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

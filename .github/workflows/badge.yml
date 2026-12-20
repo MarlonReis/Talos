@@ -8,6 +8,8 @@ on:
       label: { type: string, required: true }
       message: { type: string, required: true }
       color: { type: string, required: true }
+      # Writes only when the badge has no value yet, so a placeholder never hides a measured result.
+      placeholder: { type: boolean, default: false }
 
 permissions: {}
 
@@ -29,6 +31,7 @@ jobs:
           LABEL: ${{ inputs.label }}
           MESSAGE: ${{ inputs.message }}
           COLOR: ${{ inputs.color }}
+          PLACEHOLDER: ${{ inputs.placeholder }}
         run: |
           gh auth setup-git
           git config --global user.name 'github-actions[bot]'
@@ -41,6 +44,7 @@ jobs:
             git -C badges remote add origin "$url"
           fi
           cd badges
+          if [ "$PLACEHOLDER" = true ] && [ -f "$FILE" ]; then echo 'The badge already has a value.'; exit 0; fi
           jq -n --arg label "$LABEL" --arg message "$MESSAGE" --arg color "$COLOR" \
             '{schemaVersion: 1, label: $label, message: $message, color: $color}' > "$FILE"
           git add -- "$FILE"
