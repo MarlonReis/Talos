@@ -1191,7 +1191,7 @@ dotnet tools/TalosStep.Mutation/bin/Release/net10.0/TalosStep.Mutation.dll campa
 | `InfrastructureError` | The runs cannot be compared |
 | `EquivalentSuspected` | The rebuilt binary is identical. Needs review and blocks approval |
 
-The gate passes only when every generated mutant ran and was `Killed`. To fix a survivor, read `sourceFile`, `line` and `alteration` in the summary, write a test against the original that fails with the alteration, and run a new campaign. The catalog (version 4, 923 mutants, 256 portable) is described in [docs/mutation-catalog.md](docs/mutation-catalog.md).
+The gate passes only when every generated mutant ran and was `Killed`. To fix a survivor, read `sourceFile`, `line` and `alteration` in the summary, write a test against the original that fails with the alteration, and run a new campaign. The catalog (version 4, 924 mutants, 256 portable) is described in [docs/mutation-catalog.md](docs/mutation-catalog.md).
 
 </details>
 
