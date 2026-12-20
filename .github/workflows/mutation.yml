@@ -88,7 +88,8 @@ jobs:
         with:
           name: mutation-part-${{ matrix.part }}
           path: campaign/progress.json
-          if-no-files-found: error
+          # A part that stopped before its first mutant has no file. The error that stopped it is the one to read.
+          if-no-files-found: warn
           overwrite: true
           retention-days: 30
 
