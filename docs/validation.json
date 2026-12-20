@@ -1,0 +1,99 @@
+{
+  "project": "TalosStep",
+  "version": "0.2.0-preview.2",
+  "date": "2026-12-20",
+  "host": {
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "sdk": "10.0.401",
+    "dedicatedTestDesktop": false,
+    "note": "Shared interactive workstation. One stray keystroke from outside the framework corrupted a UI test input once."
+  },
+  "status": "Pending",
+  "releaseApproved": false,
+  "sourceOfTruth": "artifacts/20261220T022430121-8850a9 (quality mode, current revision). Packaging and acceptance evidence come from artifacts/20261215T231303247-65e7e5 (all mode), taken before the foundation changes in this revision",
+  "stages": {
+    "sdk": { "status": "Passed", "evidence": "dotnet --info reports 10.0.401. global.json requires 10.0.100 with latestFeature roll-forward." },
+    "restore": { "status": "Passed", "evidence": "dotnet restore TalosStep.slnx --locked-mode succeeded for all 13 projects." },
+    "dependencyAudit": {
+      "status": "Passed",
+      "packages": 15,
+      "allVerified": true,
+      "authors": ["Microsoft"],
+      "origin": "https://api.nuget.org/v3/index.json",
+      "externalLibrariesInProduction": 0
+    },
+    "build": { "status": "Passed", "configuration": "Release", "warnings": 0, "errors": 0, "warningsAsErrors": true },
+    "portableTests": { "status": "Passed", "expected": 641, "executed": 641, "passed": 641, "skipped": 0 },
+    "windowsTests": { "status": "Passed", "expected": 466, "executed": 466, "passed": 466, "skipped": 0 },
+    "lifecycleChecks": { "status": "Passed", "evidence": "13 OK lines in lifecycle.log. The optional Bash check was skipped by design." },
+    "desktopAutomation": { "status": "Passed", "evidence": "XML-001 to XML-005, registration scopes, dialogs, UI Automation patterns and recovery tests passed on a real desktop." },
+    "mediaEvidence": {
+      "status": "Passed",
+      "evidence": "PNG screenshots and H.264 MP4 recordings were produced and decoded by the encoder verification step. The sampled failure PNG showed the masked XmlPath field.",
+      "defectFixed": "AttemptId paths contained a forward slash. Windows Runtime file APIs rejected the mixed separators, so no MP4 was ever produced."
+    },
+    "coverage": {
+      "status": "Passed",
+      "pass": true,
+      "gaps": 0,
+      "requirements": { "applicable": 38, "tested": 37, "missing": 1, "note": "T15 needs package evidence, which only the pack mode produces. It passed in the earlier all-mode run." },
+      "modules": {
+        "TalosStep.Core": { "lines": "129/129", "methods": "25/25", "blocks": "299/299", "branches": "75/75" },
+        "TalosStep.Gherkin": { "lines": "327/327", "methods": "96/96", "blocks": "1069/1069", "branches": "225/225" },
+        "TalosStep.Lifecycle": { "lines": "345/345", "methods": "71/71", "blocks": "817/817", "branches": "182/182" },
+        "TalosStep": { "lines": "825/825", "methods": "273/273", "blocks": "2240/2240", "branches": "478/478" }
+      }
+    },
+    "mutation": {
+      "status": "NotRun",
+      "catalogVersion": 4, "generatedMutants": 923, "portableScopeMutants": 256, "previousCatalogMutants": 969,
+      "developmentCheck": {
+        "host": "macOS, Apple silicon", "official": false, "killed": 714, "leftForWindows": 209,
+        "modules": { "TalosStep.Core and TalosStep.Gherkin": "256/256", "TalosStep.Lifecycle": "163/169", "TalosStep": "295/498" },
+        "note": "One run per mutant with stand-ins for Windows system calls. This is not the score of the gate."
+      },
+      "executedMutants": 0,
+      "killed": null,
+      "score": null,
+      "reason": "The campaign requires TALOSSTEP_ISOLATED_AGENT=1 on a disposable Windows agent. This host is a shared domain-joined workstation, so the flag was not set.",
+      "toolIntegrity": { "probeSelfCheck": "Passed", "boundaryDemo": "Passed", "note": "These prove the tool works. They are not a mutation score." }
+    },
+    "localPackages": {
+      "status": "Passed",
+      "published": false,
+      "packages": {
+        "TalosStep.0.2.0-preview.2.nupkg": "E332827478101FE1ABFEDE480C7A6A4F8FF1ABAA6F4946403D04325D78D5536D",
+        "TalosStep.Core.0.2.0-preview.2.nupkg": "607BBA7E68E55CC6AF18EFB2ED0EB4170C3D99C35BB1EB2B1927A35818EDC1AA",
+        "TalosStep.Gherkin.0.2.0-preview.2.nupkg": "50962E98218D0FFE1CE6A99C89C8DACD6C80E954F510AF3B66DAFC1B5D8301CC",
+        "TalosStep.Lifecycle.0.2.0-preview.2.nupkg": "B34ED2E3517615DAF6D130011AAF611A322149A1928B7CC35AC68F24EED86CB6"
+      },
+      "cleanConsumer": ["valid/attempt-01 Passed", "invalid/attempt-01 Passed"],
+      "defectFixed": "The consumer restore used only the local feed and could not find the Microsoft Windows SDK pack. It now uses package source mapping so TalosStep packages come only from the local feed."
+    },
+    "ci": { "status": "NotRun", "reason": "The repository has no pipeline definition, and publication on a failing run was not confirmed." }
+  },
+  "acceptance": {
+    "applicable": 38,
+    "withPassingEvidenceInOneRun": 38,
+    "reviewedAndPassed": 0,
+    "pending": 38,
+    "note": "Every row has all mapped checks passing in the all-mode run. A reviewer must still approve each row for the exact revision. Statuses in acceptance.md were not changed."
+  },
+  "crossCutting": {
+    "language": "Passed. No non-English words in src. Only typographic middle dots appear in documentation.",
+    "logo": "Passed. docs/assets/talosstep-logo.png matches its recorded SHA-256.",
+    "studio": "Not implemented, as required.",
+    "fluentApi": "Unchanged. docs/fluent-api.txt still matches the public surface (DocumentationTests passed).",
+    "gherkin": "English only. All four README features and all three support features parse. The only dialect is en, and any other code is rejected with its own message.",
+    "uiAutomation": "Passed in the interactive session of the host. 23 contract tests run on the real adapter with WPF, on the real adapter with WinForms and on a hand-written double. No separate provider-host process is included.",
+    "shellScripts": "Pending. No interpreter is authorized on the test host (AUTHORIZED_BASH_PATH is empty), so no .sh file was run. The strict flow is shown with compiled .exe helpers. A .sh file without UseBash is refused before any effect."
+  },
+  "openIssues": [
+    "Mutation score is unmeasured. 923 mutants exist in the version 4 catalog and the official campaign was not executed. 209 of them have never been seen killed and need Windows.",
+    "No dedicated test desktop. A keystroke from outside the framework reached a test window once.",
+    "No CI pipeline is included and the suite has not run on a CI agent.",
+    "The optional Bash scripts were not exercised against a real interpreter.",
+    "Acceptance rows need a human review for the exact revision.",
+    "docs/SHA256SUMS.txt is regenerated from the final tree and must be refreshed after any further change."
+  ]
+}

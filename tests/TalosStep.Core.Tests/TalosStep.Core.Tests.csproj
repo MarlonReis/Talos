@@ -1,0 +1,21 @@
+<Project Sdk="MSTest.Sdk/4.5.3">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <TestingExtensionsProfile>Default</TestingExtensionsProfile>
+    <EnableMicrosoftTestingExtensionsCodeCoverage>true</EnableMicrosoftTestingExtensionsCodeCoverage>
+    <MicrosoftTestingExtensionsCodeCoverageVersion>18.11.2</MicrosoftTestingExtensionsCodeCoverageVersion>
+    <EnableMicrosoftTestingExtensionsTrxReport>true</EnableMicrosoftTestingExtensionsTrxReport>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../AssemblyTrace.cs" Link="AssemblyTrace.cs" />
+    <ProjectReference Include="../../src/TalosStep.Core/TalosStep.Core.csproj" />
+    <ProjectReference Include="../../src/TalosStep.Gherkin/TalosStep.Gherkin.csproj" />
+    <ProjectReference Include="../../tools/TalosStep.Quality/TalosStep.Quality.csproj" />
+    <ProjectReference Include="../../tools/TalosStep.Mutation/TalosStep.Mutation.csproj" />
+    <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.dll" Private="true" />
+    <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" Private="true" />
+    <None Include="../../support/*.feature" Link="Features/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Features/*.feature" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Samples/*.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

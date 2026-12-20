@@ -1,0 +1,15 @@
+<Solution>
+  <Project Path="src/TalosStep.Core/TalosStep.Core.csproj" />
+  <Project Path="src/TalosStep.Gherkin/TalosStep.Gherkin.csproj" />
+  <Project Path="src/TalosStep.Lifecycle/TalosStep.Lifecycle.csproj" />
+  <Project Path="src/TalosStep/TalosStep.csproj" />
+  <Project Path="examples/TalosStep.PayrollDemo/TalosStep.PayrollDemo.csproj" />
+  <Project Path="examples/TalosStep.Consumer/TalosStep.Consumer.csproj" />
+  <Project Path="tools/TalosStep.Quality/TalosStep.Quality.csproj" />
+  <Project Path="tools/TalosStep.Mutation/TalosStep.Mutation.csproj" />
+  <Project Path="tools/TalosStep.Generator/TalosStep.Generator.csproj" />
+  <Project Path="tools/TalosStep.Build/TalosStep.Build.csproj" />
+  <Project Path="tests/TalosStep.Core.Tests/TalosStep.Core.Tests.csproj" />
+  <Project Path="tests/TalosStep.Windows.Tests/TalosStep.Windows.Tests.csproj" />
+  <Project Path="tests/TalosStep.Lifecycle.Checks/TalosStep.Lifecycle.Checks.csproj" />
+</Solution>

@@ -1,0 +1,24 @@
+{
+  "Core": 671,
+  "Windows": 515,
+  "categories": {
+    "Smoke": 1,
+    "Negative": 4,
+    "XML": 5,
+    "Lifecycle": 4,
+    "Registration": 2,
+    "Console": 1,
+    "Media": 1,
+    "Proof": 3,
+    "XML-001": 1,
+    "XML-002": 1,
+    "XML-003": 1,
+    "XML-004": 1,
+    "XML-005": 1,
+    "Recovery": 5,
+    "Evidence": 1,
+    "EVD-001": 1,
+    "Scoped": 1,
+    "SCP-001": 1
+  }
+}

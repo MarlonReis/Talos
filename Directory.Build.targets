@@ -1,0 +1,11 @@
+<Project>
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None Include="$(RootDir)README.md" Pack="true" PackagePath="/" />
+    <None Include="$(RootDir)docs/acceptance.md;$(RootDir)docs/validation.md;$(RootDir)docs/validation.json;$(RootDir)docs/requirement-tests.json;$(RootDir)docs/test-inventory.json" Pack="true" PackagePath="docs/" />
+    <None Include="$(RootDir)docs/assets/talosstep-logo.png" Pack="true" PackagePath="docs/assets/" />
+  </ItemGroup>
+  <Target Name="TalosInputs" BeforeTargets="CoreCompile" Condition="'$(IsPackable)'=='true'">
+    <WriteLinesToFile File="$(IntermediateOutputPath)talos.references" Lines="@(ReferencePathWithRefAssemblies->'%(FullPath)')" Overwrite="true" />
+    <WriteLinesToFile File="$(IntermediateOutputPath)talos.sources" Lines="@(Compile->'%(FullPath)')" Overwrite="true" />
+  </Target>
+</Project>

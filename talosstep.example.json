@@ -1,0 +1,14 @@
+{
+  "mainWindow": "XML Validator",
+  "readyControl": "#XmlPath",
+  "stepTimeoutMs": 12000,
+  "openTimeoutMs": 30000,
+  "attemptTimeoutMs": 120000,
+  "pollMs": 150,
+  "screenshotOnFailure": true,
+  "video": "OnFailure",
+  "evidenceRequired": true,
+  "framesPerSecond": 4,
+  "queueCapacity": 8,
+  "finalizationTimeoutMs": 30000
+}

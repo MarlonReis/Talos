@@ -1,0 +1,15 @@
+{
+  "TalosStep.Core": "production",
+  "TalosStep.Gherkin": "production",
+  "TalosStep.Lifecycle": "production",
+  "TalosStep": "production",
+  "TalosStep.PayrollDemo": "example",
+  "TalosStep.Consumer": "example",
+  "TalosStep.Quality": "tool",
+  "TalosStep.Mutation": "tool",
+  "TalosStep.Generator": "tool",
+  "TalosStep.Build": "tool",
+  "TalosStep.Core.Tests": "test",
+  "TalosStep.Windows.Tests": "test",
+  "TalosStep.Lifecycle.Checks": "test"
+}

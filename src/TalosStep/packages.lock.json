@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows10.0.19041": {
+      "talosstep.core": {
+        "type": "Project"
+      },
+      "talosstep.gherkin": {
+        "type": "Project"
+      },
+      "talosstep.lifecycle": {
+        "type": "Project"
+      }
+    }
+  }
+}

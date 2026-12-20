@@ -1,0 +1,13 @@
+[
+  "MSTest.Sdk","MSTest","MSTest.Analyzers","MSTest.TestAdapter","MSTest.TestFramework",
+  "Microsoft.Testing.Platform","Microsoft.Testing.Platform.MSBuild","Microsoft.Testing.Extensions.CodeCoverage",
+  "Microsoft.Testing.Extensions.TrxReport","Microsoft.Testing.Extensions.TrxReport.Abstractions",
+  "Microsoft.Testing.Extensions.Telemetry","Microsoft.Testing.Extensions.VSTestBridge","Microsoft.Testing.Extensions.MSBuild",
+  "Microsoft.Testing.Extensions.Diagnostics","Microsoft.CodeCoverage","Microsoft.NET.Test.Sdk",
+  "Microsoft.TestPlatform.ObjectModel","Microsoft.TestPlatform.TestHost","Microsoft.ApplicationInsights","Microsoft.DiaSymReader",
+  "Microsoft.Windows.SDK.NET.Ref","Microsoft.WindowsDesktop.App.Ref","Microsoft.NETCore.App.Host.win-x64",
+  "System.Diagnostics.DiagnosticSource","System.Reflection.Metadata","System.Collections.Immutable",
+  "System.Text.Json","System.Text.Encodings.Web","System.IO.Pipelines","System.Memory","System.Buffers",
+  "Microsoft.Bcl.AsyncInterfaces","Microsoft.Bcl.HashCode","Microsoft.Win32.Registry",
+  "System.Runtime.CompilerServices.Unsafe","Microsoft.Extensions.DependencyModel"
+]

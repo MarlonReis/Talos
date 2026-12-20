@@ -1,0 +1,199 @@
+{
+  "T01": [
+    "PathsFailBeforeSideEffects",
+    "Validate_AMissingCleanupCommand_FailsBeforeLaunch",
+    "Validate_TheTargetItself_MustBeAnExistingExecutable"
+  ],
+  "T02": [
+    "IgnoreSplashAndDispatchOnce",
+    "Fill_WhileAnotherWindowHasTheFocus_StillReachesTheRightControl"
+  ],
+  "T03": [
+    "DuplicateNamesNeedAPanel",
+    "RegistrationScopesAndDetach",
+    "Click_TwoButtonsWithTheSameName_FailsWithAStableCodeAndSendsNothing",
+    "Click_ASaveButtonInAPanel_SavesThatPanelExactlyOnceAndLeavesTheOtherAlone"
+  ],
+  "T04": [
+    "DelayedWinFormsResponseDoesNotRepeatTheClick",
+    "Click_WhileAnUnexpectedModalIsOpen_ReachesNothingBehindItAndTheModalStaysUsable",
+    "CaptureAsync_ADialogWithItsOwnHandle_IsCapturedWhileOpenAndTheMainWindowTakesOverAfterItCloses",
+    "Display_AnAbsentControlOrAnAbsentScope_KeepsWaitingAndAbsenceCanBeChecked"
+  ],
+  "T05": [
+    "DelayedWinFormsResponseDoesNotRepeatTheClick",
+    "ReadOnlyChecksCanRetry",
+    "ExecuteAsync_AResultThatAppearsAfterThreeChecks_SendsTheClickOnceAndObservesTheResult",
+    "Run_ADelayedResponse_SendsTheClickOnceAndObservesTheResultBeforeTheDeadline"
+  ],
+  "T06": [
+    "XML-001",
+    "XML-002",
+    "XML-003",
+    "XML-004",
+    "XML-005",
+    "Bind_XmlBusinessValues_MapsToExactPageStatusAndMessageNames",
+    "Encode_AFrame_GivesAPngThatDecodesToTheSamePixels",
+    "Grab_ARealWindow_GivesALegibleMaskedPng"
+  ],
+  "T07": [
+    "AControlledFailureProducesProtectedEvidence",
+    "Run_VideoOnFailure_DropsAPassingRecordingAndKeepsAVerifiedOneOnFailure",
+    "Run_AFailingStep_CanBeFoundInTheStepLogAndTheVideoWithoutAnyProtectedValue"
+  ],
+  "T08": [
+    "RegistrationScopesAndDetach",
+    "Click_ASaveButtonInAPanel_SavesThatPanelExactlyOnceAndLeavesTheOtherAlone",
+    "Click_WhileAnUnexpectedModalIsOpen_ReachesNothingBehindItAndTheModalStaysUsable",
+    "CaptureAsync_ADialogWithItsOwnHandle_IsCapturedWhileOpenAndTheMainWindowTakesOverAfterItCloses"
+  ],
+  "T09": [
+    "BoundedConsoleDrainsBothStreams"
+  ],
+  "T10": [
+    "CancelDuringCaptureAndReleaseDesktop",
+    "PreCancelledAttemptDoesNotDispatch",
+    "ExecuteAsync_ACancelledTokenBeforeTheStart_OpensNothingAndSendsNothing",
+    "ExecuteAsync_CancellationDuringAStep_IsReportedAsCancelledAndPropagatesAsCancellation",
+    "FinishAsync_AFinalizationThatRunsOutOfTime_IsCancelledAndLeavesNoFrameFolder"
+  ],
+  "T11": [
+    "EncoderFailurePreservesAssertionAndRemovesPartialMedia",
+    "Run_AnEncoderThatWritesAFileThatIsNotAVideo_NeverProducesACompletedRecording",
+    "Run_AVerifierThatRejectsTheFile_DropsEvenAWellFormedRecording",
+    "Run_ADiskThatFillsWhileTheFailureScreenshotIsStored_KeepsTheTestFailureAndAddsTheDiskProblem"
+  ],
+  "T12": [
+    "SecondRunnerCannotAcquireTheSameDesktop"
+  ],
+  "T13": [
+    "MissingMaskRejectsCaptureBeforeInput",
+    "MovingWindowOrMaskRejectsFrameBeforeEncoding",
+    "Grab_AProtectedFieldThatMovesBetweenFrames_NeverLeavesItsValueInAnyFrame",
+    "Grab_AWindowOfAnotherProcess_IsNeverCapturedForTheWrongOwner"
+  ],
+  "T14": [
+    "$emptyFilter"
+  ],
+  "T15": [
+    "$package"
+  ],
+  "T16": [
+    "IgnoreSplashAndDispatchOnce",
+    "Display_ANameWithAnAccent_MatchesOnlyTheExactText",
+    "Accepts_TheSameTextOnly_ComparingEveryCharacterAndTheLetterCase"
+  ],
+  "T17": [
+    "MatchingExternalWindowsAreRejected",
+    "RegistrationScopesAndDetach",
+    "Click_TwoButtonsWithTheSameName_FailsWithAStableCodeAndSendsNothing"
+  ],
+  "T18": [
+    "BddExecutionIsDeferredAndSingleUse",
+    "RunAsync_TheSameChainStartedTwiceAtOnce_RejectsTheSecondAndRunsTheFirstOnce",
+    "RunAsync_AScenarioWhoseStepsAddNothing_IsRejectedAndNeverReachesTheExecutor",
+    "Build_AndEveryChainStepBeforeRunAsync_StartsNoProcessAndWritesNothing"
+  ],
+  "T19": [
+    "OptionsAreIsolated",
+    "Build_ForEachOption_AppliesDefaultsThenTheFileThenTheEnvironmentThenFluentOverrides",
+    "Build_AfterTheBuilderChanges_LeavesTheEarlierSuiteUnchanged",
+    "Run_TwoSuitesWithDifferentStepLimits_TimeOutAtTheirOwnLimitsAndNeverShareASession"
+  ],
+  "T20": [
+    "InvalidFluentChainsMustNotCompile",
+    "Compile_TheValidFluentChains_HaveNoDiagnostics",
+    "Compile_AnInvalidChain_FailsWithTheMissingMemberOfThatStage",
+    "Compile_ACallWithAWrongParameterName_FailsOnTheNamedArgument",
+    "Contracts_OfTheStagedInterfaces_ExposeExactlyTheDocumentedSignatures"
+  ],
+  "T21": [
+    "BddExecutionIsDeferredAndSingleUse",
+    "EveryContinuationKeepsThePhaseOfTheStepBeforeIt",
+    "Build_TheSameCaseInTheDirectAndTheBddForm_ProducesTheSameInternalCommands"
+  ],
+  "T22": [
+    "XML-001",
+    "XML-002",
+    "XML-003",
+    "XML-004",
+    "XML-005",
+    "Discover_EveryCaseIdentifier_BelongsToExactlyOneTestMethodSoNoFluentVariantRunsItAgain"
+  ],
+  "T29": [
+    "ExpandXmlWithTraceableArguments",
+    "Discover_TheXmlSuite_HasFiveIdsOneSmokeCaseAndFourNegativeCases",
+    "Run_EveryXmlCase_BindsANegatedSentenceToAQueryThatProvesAbsence",
+    "Generate_TheBundledFeatures_DiscoverEveryCaseOnceAndTheXmlSuiteHasFiveIdsOneSmokeAndFourNegative"
+  ],
+  "T30": [
+    "AliasBackgroundEscapesAndMultipleExamples",
+    "Expand_Backgrounds_RunFeatureThenRuleBeforeEveryCaseOfThatRuleOnly"
+  ],
+  "T31": [
+    "ExpandXmlWithTraceableArguments",
+    "Expand_AnExampleRow_ReplacesEachPlaceholderOnceInTitleTextTableAndDocString",
+    "Run_EveryXmlCase_BindsANegatedSentenceToAQueryThatProvesAbsence"
+  ],
+  "T32": [
+    "ExpandXmlWithTraceableArguments",
+    "$categories",
+    "Discover_TheXmlSuite_HasFiveIdsOneSmokeCaseAndFourNegativeCases"
+  ],
+  "T33": [
+    "RejectMalformedSource",
+    "ResolveBeforeExecutingAnyCallback",
+    "Bind_AnUndefinedStepInTheMiddle_FailsBeforeAnyCallbackRuns",
+    "Resolve_BeforeAnyWindowOpens_ANonexistentOrAmbiguousStepFailsWithFileAndLine",
+    "Generate_AnInvalidFeature_FailsWithFileAndLineSoTheBuildFailsBeforeAnyTestRuns"
+  ],
+  "T34-R": [
+    "ExpandXmlWithTraceableArguments",
+    "XML-003",
+    "Run_TheOutlineCases_ReportTheirOutlineLineExampleRowAndExpandedInputForThatAttemptOnly"
+  ],
+  "T35": [
+    "$lifecycle",
+    "$lifecycleCases",
+    "RunAsync_EveryEventOfAProcess_CarriesItsIdentityAndTheSessionOfTheAttempt"
+  ],
+  "T36": [
+    "ACancelledReadinessProbeDoesNotOpenTheTarget",
+    "MinimumUptimePrecedesLaunch"
+  ],
+  "T37": [
+    "IgnoreWindowFromAnotherProcess"
+  ],
+  "T38": [
+    "ExternalScriptNeedsAnExplicitInterpreter",
+    "$lifecycle",
+    "Validate_AScriptWithoutAnInterpreter_FailsWithTheReasonBeforeAnythingElse",
+    "RunAsync_ACommandThatFails_ReportsTheIdentityOfTheCommandProcess"
+  ],
+  "T39": [
+    "$lifecycleCases",
+    "$lifecycle"
+  ],
+  "T40": [
+    "StaleMarkerCannotLaunchTarget"
+  ],
+  "T41": [
+    "CancelDuringCaptureAndReleaseDesktop",
+    "$lifecycle",
+    "RunAsync_AFailedTestAndTwoFailingAfterExitCommands_KeepsTheTestFailureAndBothOthers"
+  ],
+  "T42": [
+    "AfterExitFailureDoesNotHidePrimaryFailure",
+    "CleanExitStillFailsIfExportFails",
+    "RunAsync_AFailedTestAndTwoFailingAfterExitCommands_KeepsTheTestFailureAndBothOthers",
+    "Case_EVD_001"
+  ],
+  "T43": [
+    "UnconfirmedExitBlocksPostActionsAndWorkerReuse"
+  ],
+  "T44": [
+    "EachInvocationGetsAFreshToken",
+    "RunAsync_ASetupCommandAndADependency_ReceiveTheSameAttemptTokenAsTheApplication",
+    "RunAsync_TheSameApplicationTwiceAtOnce_RejectsTheSecondBeforeAnyEffect"
+  ]
+}

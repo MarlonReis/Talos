@@ -1,0 +1,29 @@
+<Project Sdk="MSTest.Sdk/4.5.3">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
+    <TestingExtensionsProfile>Default</TestingExtensionsProfile>
+    <EnableMicrosoftTestingExtensionsCodeCoverage>true</EnableMicrosoftTestingExtensionsCodeCoverage>
+    <MicrosoftTestingExtensionsCodeCoverageVersion>18.11.2</MicrosoftTestingExtensionsCodeCoverageVersion>
+    <EnableMicrosoftTestingExtensionsTrxReport>true</EnableMicrosoftTestingExtensionsTrxReport>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../AssemblyTrace.cs" Link="AssemblyTrace.cs" />
+    <Compile Include="../TalosStep.Core.Tests/InMemoryUi.cs" Link="InMemoryUi.cs" />
+    <Compile Include="../TalosStep.Core.Tests/ManualClock.cs" Link="ManualClock.cs" />
+    <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.dll" Private="true" />
+    <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" Private="true" />
+    <ProjectReference Include="../../src/TalosStep/TalosStep.csproj" />
+    <None Include="../../support/*.feature" Link="Features/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Features/*.feature" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../../tools/TalosStep.Generator/TalosStep.Generator.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../examples/TalosStep.PayrollDemo/TalosStep.PayrollDemo.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../TalosStep.Lifecycle.Checks/TalosStep.Lifecycle.Checks.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="GenerateFeatureTests" BeforeTargets="CoreCompile" DependsOnTargets="ResolveProjectReferences">
+    <Exec Command="dotnet &quot;$(RootDir)tools/TalosStep.Generator/bin/$(Configuration)/net10.0/TalosStep.Generator.dll&quot; &quot;$(RootDir)support&quot; &quot;$(IntermediateOutputPath)FeatureSuites.g.cs&quot;" />
+    <ItemGroup><Compile Include="$(IntermediateOutputPath)FeatureSuites.g.cs" /></ItemGroup>
+  </Target>
+</Project>

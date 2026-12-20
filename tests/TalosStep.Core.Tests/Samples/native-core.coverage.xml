@@ -1,0 +1,170 @@
+<results>
+  <module id="B5F2FAC1D70ACE4FA5115899312534271F98B684" name="TalosStep.Core.dll" path="bin/TalosStep.Core.dll" block_coverage="96.46" line_coverage="93.18" blocks_covered="109" blocks_not_covered="4" lines_covered="41" lines_partially_covered="0" lines_not_covered="3">
+    <functions>
+      <function id="8308" token="0x6000005" name="AttemptId(string, string, int)" namespace="TalosStep.Core" type_name="AttemptId" block_coverage="100.00" line_coverage="100.00" blocks_covered="7" blocks_not_covered="0" lines_covered="5" lines_partially_covered="0" lines_not_covered="0">
+        <ranges>
+          <range source_id="0" start_line="13" end_line="13" start_column="5" end_column="62" covered="yes" />
+          <range source_id="0" start_line="15" end_line="15" start_column="9" end_column="33" covered="yes" />
+          <range source_id="0" start_line="16" end_line="16" start_column="9" end_column="35" covered="yes" />
+          <range source_id="0" start_line="17" end_line="17" start_column="9" end_column="94" covered="yes" />
+          <range source_id="0" start_line="18" end_line="18" start_column="5" end_column="6" covered="yes" />
+        </ranges>
+      </function>
+      <function id="8364" token="0x6000006" name="Validate(string)" namespace="TalosStep.Core" type_name="AttemptId" block_coverage="100.00" line_coverage="100.00" blocks_covered="10" blocks_not_covered="0" lines_covered="7" lines_partially_covered="0" lines_not_covered="0">
+        <ranges>
+          <range source_id="0" start_line="22" end_line="22" start_column="9" end_column="58" covered="yes" />
+          <range source_id="0" start_line="23" end_line="26" start_column="9" end_column="74" covered="yes" />
+          <range source_id="0" start_line="27" end_line="27" start_column="13" end_column="87" covered="yes" />
+          <range source_id="0" start_line="28" end_line="28" start_column="9" end_column="22" covered="yes" />
+        </ranges>
+      </function>
+      <function id="8448" token="0x6000007" name="ToString()" namespace="TalosStep.Core" type_name="AttemptId" block_coverage="100.00" line_coverage="100.00" blocks_covered="12" blocks_not_covered="0" lines_covered="2" lines_partially_covered="0" lines_not_covered="0">
+        <ranges>
+          <range source_id="0" start_line="31" end_line="32" start_column="42" end_column="49" covered="yes" />
+        </ranges>
+      </function>
+      <function id="8973" token="0x6000010" name="Scope(string, bool)" namespace="TalosStep.Core" type_name="Scope" block_coverage="0.00" line_coverage="0.00" blocks_covered="0" blocks_not_covered="2" lines_covered="0" lines_partially_covered="0" lines_not_covered="1">
+        <ranges>
+          <range source_id="1" start_line="6" end_line="6" start_column="22" end_column="57" covered="no" />
+        </ranges>
+      </function>
+      <function id="9463" token="0x6000020" name="StepOrigin(string, string, string, System.Nullable&lt;int&gt;, System.Nullable&lt;int&gt;, System.Nullable&lt;int&gt;)" namespace="TalosStep.Core" type_name="StepOrigin" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+        <ranges>
+          <range source_id="1" start_line="7" end_line="7" start_column="22" end_column="137" covered="yes" />
+        </ranges>
+      </function>
+      <function id="10508" token="0x6000038" name="Command(TalosStep.Core.Operation, string, string, System.Collections.Generic.IReadOnlyList&lt;TalosStep.Core.Scope&gt;, TalosStep.Core.StepOrigin, System.Func&lt;System.Threading.CancellationToken, System.Threading.Tasks.Task&gt;)" namespace="TalosStep.Core" type_name="Command" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+        <ranges>
+          <range source_id="1" start_line="8" end_line="8" start_column="22" end_column="174" covered="yes" />
+        </ranges>
+      </function>
+      <function id="11500" token="0x6000050" name="StepEvent(int, System.DateTimeOffset, TalosStep.Core.Operation, string, TalosStep.Core.StepOrigin, double, string)" namespace="TalosStep.Core" type_name="StepEvent" block_coverage="0.00" line_coverage="0.00" blocks_covered="0" blocks_not_covered="2" lines_covered="0" lines_partially_covered="0" lines_not_covered="2">
+        <ranges>
+          <range source_id="1" start_line="9" end_line="10" start_column="22" end_column="37" covered="no" />
+        </ranges>
+      </function>
+      <function id="12669" token="0x600006a" name="RunResult(TalosStep.Core.AttemptId, TalosStep.Core.Outcome, System.Collections.Generic.IReadOnlyList&lt;TalosStep.Core.StepEvent&gt;, string, System.Exception, System.Collections.Generic.IReadOnlyList&lt;string&gt;)" namespace="TalosStep.Core" type_name="RunResult" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="2" lines_partially_covered="0" lines_not_covered="0">
+        <ranges>
+          <range source_id="1" start_line="11" end_line="12" start_column="22" end_column="72" covered="yes" />
+        </ranges>
+      </function>
+      <function id="12836" token="0x6000078" name="EnsureSuccess()" namespace="TalosStep.Core" type_name="RunResult" block_coverage="100.00" line_coverage="100.00" blocks_covered="12" blocks_not_covered="0" lines_covered="3" lines_partially_covered="0" lines_not_covered="0">
+        <ranges>
+          <range source_id="1" start_line="16" end_line="16" start_column="9" end_column="27" covered="yes" />
+          <range source_id="1" start_line="16" end_line="16" start_column="28" end_column="106" covered="yes" />
+          <range source_id="1" start_line="17" end_line="17" start_column="9" end_column="38" covered="yes" />
+          <range source_id="1" start_line="17" end_line="17" start_column="39" end_column="94" covered="yes" />
+          <range source_id="1" start_line="18" end_line="18" start_column="9" end_column="21" covered="yes" />
+        </ranges>
+      </function>
+      <function id="13732" token="0x6000085" name="DispatchException()" namespace="TalosStep.Core" type_name="DispatchException" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+        <ranges>
+          <range source_id="1" start_line="32" end_line="32" start_column="43" end_column="106" covered="yes" />
+        </ranges>
+      </function>
+      <function id="13745" token="0x6000086" name="InfrastructureException(string)" namespace="TalosStep.Core" type_name="InfrastructureException" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+        <ranges>
+          <range source_id="1" start_line="33" end_line="33" start_column="63" end_column="81" covered="yes" />
+        </ranges>
+      </function>
+      <function id="13754" token="0x6000087" name="PollingEngine(System.TimeProvider, System.TimeSpan)" namespace="TalosStep.Core" type_name="PollingEngine" block_coverage="100.00" line_coverage="100.00" blocks_covered="2" blocks_not_covered="0" lines_covered="1" lines_partially_covered="0" lines_not_covered="0">
+        <ranges>
+          <range source_id="1" start_line="35" end_line="35" start_column="21" end_column="73" covered="yes" />
+        </ranges>
+      </function>
+      <function id="13876" token="0x6000089" name="MoveNext()" namespace="TalosStep.Core" type_name="PollingEngine.&lt;ExecuteAsync&gt;d__3" block_coverage="100.00" line_coverage="100.00" blocks_covered="56" blocks_not_covered="0" lines_covered="17" lines_partially_covered="0" lines_not_covered="0">
+        <ranges>
+          <range source_id="1" start_line="39" end_line="39" start_column="9" end_column="110" covered="yes" />
+          <range source_id="1" start_line="40" end_line="40" start_column="13" end_column="68" covered="yes" />
+          <range source_id="1" start_line="41" end_line="41" start_column="9" end_column="41" covered="yes" />
+          <range source_id="1" start_line="42" end_line="42" start_column="9" end_column="70" covered="yes" />
+          <range source_id="1" start_line="43" end_line="43" start_column="9" end_column="94" covered="yes" />
+          <range source_id="1" start_line="48" end_line="48" start_column="17" end_column="60" covered="yes" />
+          <range source_id="1" start_line="49" end_line="49" start_column="17" end_column="95" covered="yes" />
+          <range source_id="1" start_line="50" end_line="50" start_column="17" end_column="53" covered="yes" />
+          <range source_id="1" start_line="50" end_line="50" start_column="54" end_column="84" covered="yes" />
+          <range source_id="1" start_line="51" end_line="51" start_column="17" end_column="54" covered="yes" />
+          <range source_id="1" start_line="52" end_line="52" start_column="17" end_column="62" covered="yes" />
+          <range source_id="1" start_line="53" end_line="53" start_column="17" end_column="74" covered="yes" />
+          <range source_id="1" start_line="53" end_line="53" start_column="75" end_column="129" covered="yes" />
+          <range source_id="1" start_line="54" end_line="54" start_column="17" end_column="46" covered="yes" />
+          <range source_id="1" start_line="54" end_line="54" start_column="47" end_column="54" covered="yes" />
+          <range source_id="1" start_line="55" end_line="55" start_column="17" end_column="107" covered="yes" />
+          <range source_id="1" start_line="46" end_line="46" start_column="13" end_column="25" covered="yes" />
+          <range source_id="1" start_line="58" end_line="58" start_column="46" end_column="116" covered="yes" />
+          <range source_id="1" start_line="60" end_line="60" start_column="13" end_column="70" covered="yes" />
+          <range source_id="1" start_line="62" end_line="62" start_column="5" end_column="6" covered="yes" />
+        </ranges>
+      </function>
+    </functions>
+    <source_files>
+      <source_file id="0" path="src/TalosStep.Core/AttemptId.cs" checksum_type="SHA256" checksum="D325566C4D4C5E9B08E6DE3AC341407EDC6C3E32C79ADB714935A6EA7916450E" />
+      <source_file id="1" path="src/TalosStep.Core/Execution.cs" checksum_type="SHA256" checksum="103438A2594B4223E76A6208C9F80BF1BC59F53BEB8D9DD345216691F005D7DF" />
+    </source_files>
+    <skipped_functions>
+      <skipped_function id="8284" original_id="8284" token="0x6000002" name="get_RunId()" type_name="AttemptId" reason="attribute_excluded" />
+      <skipped_function id="8292" original_id="8292" token="0x6000003" name="get_CaseId()" type_name="AttemptId" reason="attribute_excluded" />
+      <skipped_function id="8300" original_id="8300" token="0x6000004" name="get_Number()" type_name="AttemptId" reason="attribute_excluded" />
+      <skipped_function id="8929" original_id="8929" token="0x600000f" name="AttemptId(TalosStep.Core.AttemptId)" type_name="AttemptId" reason="attribute_excluded" />
+      <skipped_function id="9007" original_id="9007" token="0x6000012" name="get_Selector()" type_name="Scope" reason="attribute_excluded" />
+      <skipped_function id="9015" original_id="9015" token="0x6000013" name="set_Selector(string)" type_name="Scope" reason="attribute_excluded" />
+      <skipped_function id="9024" original_id="9024" token="0x6000014" name="get_Dialog()" type_name="Scope" reason="attribute_excluded" />
+      <skipped_function id="9032" original_id="9032" token="0x6000015" name="set_Dialog(bool)" type_name="Scope" reason="attribute_excluded" />
+      <skipped_function id="9413" original_id="9413" token="0x600001e" name="Scope(TalosStep.Core.Scope)" type_name="Scope" reason="attribute_excluded" />
+      <skipped_function id="9528" original_id="9528" token="0x6000022" name="get_Keyword()" type_name="StepOrigin" reason="attribute_excluded" />
+      <skipped_function id="9536" original_id="9536" token="0x6000023" name="set_Keyword(string)" type_name="StepOrigin" reason="attribute_excluded" />
+      <skipped_function id="9545" original_id="9545" token="0x6000024" name="get_Text()" type_name="StepOrigin" reason="attribute_excluded" />
+      <skipped_function id="9553" original_id="9553" token="0x6000025" name="set_Text(string)" type_name="StepOrigin" reason="attribute_excluded" />
+      <skipped_function id="9562" original_id="9562" token="0x6000026" name="get_Source()" type_name="StepOrigin" reason="attribute_excluded" />
+      <skipped_function id="9570" original_id="9570" token="0x6000027" name="set_Source(string)" type_name="StepOrigin" reason="attribute_excluded" />
+      <skipped_function id="9579" original_id="9579" token="0x6000028" name="get_Line()" type_name="StepOrigin" reason="attribute_excluded" />
+      <skipped_function id="9587" original_id="9587" token="0x6000029" name="set_Line(System.Nullable&lt;int&gt;)" type_name="StepOrigin" reason="attribute_excluded" />
+      <skipped_function id="9596" original_id="9596" token="0x600002a" name="get_Row()" type_name="StepOrigin" reason="attribute_excluded" />
+      <skipped_function id="9604" original_id="9604" token="0x600002b" name="set_Row(System.Nullable&lt;int&gt;)" type_name="StepOrigin" reason="attribute_excluded" />
+      <skipped_function id="9613" original_id="9613" token="0x600002c" name="get_TemplateLine()" type_name="StepOrigin" reason="attribute_excluded" />
+      <skipped_function id="9621" original_id="9621" token="0x600002d" name="set_TemplateLine(System.Nullable&lt;int&gt;)" type_name="StepOrigin" reason="attribute_excluded" />
+      <skipped_function id="10340" original_id="10340" token="0x6000036" name="StepOrigin(TalosStep.Core.StepOrigin)" type_name="StepOrigin" reason="attribute_excluded" />
+      <skipped_function id="10573" original_id="10573" token="0x600003a" name="get_Operation()" type_name="Command" reason="attribute_excluded" />
+      <skipped_function id="10581" original_id="10581" token="0x600003b" name="set_Operation(TalosStep.Core.Operation)" type_name="Command" reason="attribute_excluded" />
+      <skipped_function id="10590" original_id="10590" token="0x600003c" name="get_Selector()" type_name="Command" reason="attribute_excluded" />
+      <skipped_function id="10598" original_id="10598" token="0x600003d" name="set_Selector(string)" type_name="Command" reason="attribute_excluded" />
+      <skipped_function id="10607" original_id="10607" token="0x600003e" name="get_Argument()" type_name="Command" reason="attribute_excluded" />
+      <skipped_function id="10615" original_id="10615" token="0x600003f" name="set_Argument(string)" type_name="Command" reason="attribute_excluded" />
+      <skipped_function id="10624" original_id="10624" token="0x6000040" name="get_Scopes()" type_name="Command" reason="attribute_excluded" />
+      <skipped_function id="10632" original_id="10632" token="0x6000041" name="set_Scopes(System.Collections.Generic.IReadOnlyList&lt;TalosStep.Core.Scope&gt;)" type_name="Command" reason="attribute_excluded" />
+      <skipped_function id="10641" original_id="10641" token="0x6000042" name="get_Origin()" type_name="Command" reason="attribute_excluded" />
+      <skipped_function id="10649" original_id="10649" token="0x6000043" name="set_Origin(TalosStep.Core.StepOrigin)" type_name="Command" reason="attribute_excluded" />
+      <skipped_function id="10658" original_id="10658" token="0x6000044" name="get_Fixture()" type_name="Command" reason="attribute_excluded" />
+      <skipped_function id="10666" original_id="10666" token="0x6000045" name="set_Fixture(System.Func&lt;System.Threading.CancellationToken, System.Threading.Tasks.Task&gt;)" type_name="Command" reason="attribute_excluded" />
+      <skipped_function id="11356" original_id="11356" token="0x600004e" name="Command(TalosStep.Core.Command)" type_name="Command" reason="attribute_excluded" />
+      <skipped_function id="11573" original_id="11573" token="0x6000052" name="get_Order()" type_name="StepEvent" reason="attribute_excluded" />
+      <skipped_function id="11581" original_id="11581" token="0x6000053" name="set_Order(int)" type_name="StepEvent" reason="attribute_excluded" />
+      <skipped_function id="11590" original_id="11590" token="0x6000054" name="get_Utc()" type_name="StepEvent" reason="attribute_excluded" />
+      <skipped_function id="11598" original_id="11598" token="0x6000055" name="set_Utc(System.DateTimeOffset)" type_name="StepEvent" reason="attribute_excluded" />
+      <skipped_function id="11607" original_id="11607" token="0x6000056" name="get_Operation()" type_name="StepEvent" reason="attribute_excluded" />
+      <skipped_function id="11615" original_id="11615" token="0x6000057" name="set_Operation(TalosStep.Core.Operation)" type_name="StepEvent" reason="attribute_excluded" />
+      <skipped_function id="11624" original_id="11624" token="0x6000058" name="get_Selector()" type_name="StepEvent" reason="attribute_excluded" />
+      <skipped_function id="11632" original_id="11632" token="0x6000059" name="set_Selector(string)" type_name="StepEvent" reason="attribute_excluded" />
+      <skipped_function id="11641" original_id="11641" token="0x600005a" name="get_Origin()" type_name="StepEvent" reason="attribute_excluded" />
+      <skipped_function id="11649" original_id="11649" token="0x600005b" name="set_Origin(TalosStep.Core.StepOrigin)" type_name="StepEvent" reason="attribute_excluded" />
+      <skipped_function id="11658" original_id="11658" token="0x600005c" name="get_DurationMs()" type_name="StepEvent" reason="attribute_excluded" />
+      <skipped_function id="11666" original_id="11666" token="0x600005d" name="set_DurationMs(double)" type_name="StepEvent" reason="attribute_excluded" />
+      <skipped_function id="11675" original_id="11675" token="0x600005e" name="get_State()" type_name="StepEvent" reason="attribute_excluded" />
+      <skipped_function id="11683" original_id="11683" token="0x600005f" name="set_State(string)" type_name="StepEvent" reason="attribute_excluded" />
+      <skipped_function id="12488" original_id="12488" token="0x6000068" name="StepEvent(TalosStep.Core.StepEvent)" type_name="StepEvent" reason="attribute_excluded" />
+      <skipped_function id="12734" original_id="12734" token="0x600006c" name="get_Attempt()" type_name="RunResult" reason="attribute_excluded" />
+      <skipped_function id="12742" original_id="12742" token="0x600006d" name="set_Attempt(TalosStep.Core.AttemptId)" type_name="RunResult" reason="attribute_excluded" />
+      <skipped_function id="12751" original_id="12751" token="0x600006e" name="get_Status()" type_name="RunResult" reason="attribute_excluded" />
+      <skipped_function id="12759" original_id="12759" token="0x600006f" name="set_Status(TalosStep.Core.Outcome)" type_name="RunResult" reason="attribute_excluded" />
+      <skipped_function id="12768" original_id="12768" token="0x6000070" name="get_Steps()" type_name="RunResult" reason="attribute_excluded" />
+      <skipped_function id="12776" original_id="12776" token="0x6000071" name="set_Steps(System.Collections.Generic.IReadOnlyList&lt;TalosStep.Core.StepEvent&gt;)" type_name="RunResult" reason="attribute_excluded" />
+      <skipped_function id="12785" original_id="12785" token="0x6000072" name="get_Manifest()" type_name="RunResult" reason="attribute_excluded" />
+      <skipped_function id="12793" original_id="12793" token="0x6000073" name="set_Manifest(string)" type_name="RunResult" reason="attribute_excluded" />
+      <skipped_function id="12802" original_id="12802" token="0x6000074" name="get_Error()" type_name="RunResult" reason="attribute_excluded" />
+      <skipped_function id="12810" original_id="12810" token="0x6000075" name="set_Error(System.Exception)" type_name="RunResult" reason="attribute_excluded" />
+      <skipped_function id="12819" original_id="12819" token="0x6000076" name="get_Warnings()" type_name="RunResult" reason="attribute_excluded" />
+      <skipped_function id="12827" original_id="12827" token="0x6000077" name="set_Warnings(System.Collections.Generic.IReadOnlyList&lt;string&gt;)" type_name="RunResult" reason="attribute_excluded" />
+      <skipped_function id="13588" original_id="13588" token="0x6000081" name="RunResult(TalosStep.Core.RunResult)" type_name="RunResult" reason="attribute_excluded" />
+    </skipped_functions>
+  </module>
+</results>
