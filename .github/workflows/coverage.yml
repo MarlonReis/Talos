@@ -41,14 +41,34 @@ jobs:
         env:
           BUILD_SOURCEVERSION: ${{ github.sha }}
 
-      # Shows the measured share of lines, rounded down, even when the gate fails. Without a report the badge keeps its last value.
+      # GitHub shows at most ten annotations per step. The full list is in the uploaded TRX files.
+      - name: List failed tests
+        if: ${{ failure() }}
+        shell: pwsh
+        run: |
+          $failed = foreach ($file in Get-ChildItem artifacts/*/*/*.trx -ErrorAction SilentlyContinue) {
+            ([xml](Get-Content $file -Raw)).SelectNodes("//*[local-name()='UnitTestResult'][@outcome!='Passed']")
+          }
+          Write-Output "Tests that did not pass: $(@($failed).Count)"
+          foreach ($test in $failed | Select-Object -First 10) {
+            $node = $test.SelectSingleNode(".//*[local-name()='Message']")
+            $reason = if ($node) { ($node.InnerText -replace '\s+', ' ').Trim() } else { $test.outcome }
+            if ($reason.Length -gt 400) { $reason = $reason.Substring(0, 400) }
+            Write-Output "::error title=$($test.testName -replace '[,:%]', ' ')::$($reason -replace '%', '%25')"
+          }
+
+      # Shows the measured share of lines, rounded down, even when the gate fails. The tool writes no report when a test fails, and the badge then says so.
       - name: Read line coverage
         id: result
-        if: always()
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $file = Get-ChildItem artifacts/*/coverage-summary.json -ErrorAction SilentlyContinue | Select-Object -Last 1
-          if (-not $file) { Write-Output 'No coverage report.'; exit 0 }
+          if (-not $file) {
+            "message=not measured, run failed" >> $env:GITHUB_OUTPUT
+            "color=red" >> $env:GITHUB_OUTPUT
+            exit 0
+          }
           $lines = (Get-Content $file -Raw | ConvertFrom-Json).metrics | Where-Object metric -eq 'lines'
           $covered = ($lines | Measure-Object covered -Sum).Sum
           $total = ($lines | Measure-Object total -Sum).Sum
@@ -71,7 +91,7 @@ jobs:
   badge:
     name: Coverage badge
     needs: quality
-    if: always() && github.ref == 'refs/heads/main' && needs.quality.outputs.message != ''
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.quality.outputs.message != '' }}
     permissions:
       contents: write
     uses: ./.github/workflows/badge.yml

@@ -339,7 +339,9 @@ public sealed class DesktopLayerTests
             Assert.AreEqual(0u, flags.Flags, "No hook of another account is allowed.");
             var data = new byte[56];
             Assert.AreEqual(0, NtQueryObject(handle, 0, data, data.Length, out _));
-            Assert.AreEqual(1u, MemoryMarshal.Read<BasicInformation>(data).GrantedAccess, "DESKTOP_READOBJECTS and nothing else.");
+            // The handle asks for DESKTOP_READOBJECTS (1). Windows can report DESKTOP_WRITEOBJECTS (0x80) next to it, as Windows Server 2025 does.
+            const uint writeObjects = 0x80;
+            Assert.AreEqual(1u, MemoryMarshal.Read<BasicInformation>(data).GrantedAccess & ~writeObjects, "No right to create windows, hook, record or switch the desktop.");
         }
         finally { Desktop.CloseInput(handle); }
     }

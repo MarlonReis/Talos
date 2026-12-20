@@ -4,6 +4,12 @@ name: Mutation
 # A job may last six hours and the campaign can need more, so each part continues from the progress the part before it saved.
 # The full scope also changes the Windows modules. It takes days and does not run here.
 on:
+  push:
+    branches: [main]
+    paths:
+      - src/TalosStep.Core/**
+      - src/TalosStep.Gherkin/**
+      - .github/workflows/mutation.yml
   schedule:
     - cron: '43 5 * * 6'
   workflow_dispatch:
@@ -15,6 +21,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  started:
+    name: First mutation badge
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/badge.yml
+    with:
+      file: mutation.json
+      label: mutation (Core + Gherkin)
+      message: first run in progress
+      color: lightgrey
+      placeholder: true
+
   campaign:
     name: Portable campaign, part ${{ matrix.part }}
     runs-on: windows-latest
@@ -81,8 +100,8 @@ jobs:
 
   result:
     name: Read the score
-    needs: campaign
-    if: always() && github.ref == 'refs/heads/main'
+    needs: [started, campaign]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
@@ -91,17 +110,23 @@ jobs:
       color: ${{ steps.score.outputs.color }}
     steps:
       - name: Download reports
+        continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: mutation
           path: campaign
 
-      # Only a complete campaign has a score. Otherwise the badge keeps its last value.
+      # Only a complete campaign has a score. Otherwise the badge says that the run failed.
       - name: Calculate the score
         id: score
         run: |
           file=campaign/mutation-summary.json
-          if [ ! -f "$file" ] || [ "$(jq .partial "$file")" != false ]; then echo 'No complete campaign.'; exit 0; fi
+          if [ ! -f "$file" ] || [ "$(jq .partial "$file")" != false ]; then
+            echo 'No complete campaign.'
+            echo 'message=not measured, run failed' >> "$GITHUB_OUTPUT"
+            echo 'color=red' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           killed=$(jq .killed "$file"); generated=$(jq .generated "$file")
           percent=$(jq -r '(1000 * .killed / .generated | floor) / 10' "$file")
           if [ "$killed" -eq "$generated" ]; then color=brightgreen; elif [ $((killed * 10)) -ge $((generated * 9)) ]; then color=green; else color=orange; fi
@@ -111,7 +136,7 @@ jobs:
   badge:
     name: Mutation badge
     needs: result
-    if: always() && needs.result.outputs.message != ''
+    if: ${{ !cancelled() && needs.result.outputs.message != '' }}
     permissions:
       contents: write
     uses: ./.github/workflows/badge.yml
