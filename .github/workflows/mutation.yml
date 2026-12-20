@@ -1,7 +1,8 @@
 name: Mutation
 
 # Runs the official campaign for the portable modules, TalosStep.Core and TalosStep.Gherkin.
-# A job may last six hours and the campaign can need more, so each part continues from the progress the part before it saved.
+# Each mutant needs up to three runs of the suite, about nine minutes, and a job may last six hours.
+# So twelve jobs share the mutants, and the last job joins their results, runs what is missing and gives the verdict.
 # The full scope also changes the Windows modules. It takes days and does not run here.
 on:
   push:
@@ -18,7 +19,7 @@ permissions: {}
 
 concurrency:
   group: mutation-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   started:
@@ -34,66 +35,111 @@ jobs:
       color: lightgrey
       placeholder: true
 
-  campaign:
-    name: Portable campaign, part ${{ matrix.part }}
+  shard:
+    name: Mutants, part ${{ matrix.part }} of 12
     runs-on: windows-latest
     timeout-minutes: 355
     permissions:
       contents: read
     strategy:
-      max-parallel: 1
-      fail-fast: true
+      fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Get saved progress
-        if: matrix.part > 1
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          name: mutation
-          path: campaign
+          global-json-file: global.json
+
+      - name: Build
+        shell: pwsh
+        run: |
+          dotnet restore TalosStep.slnx --locked-mode
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build TalosStep.slnx -c Release --no-restore
+          exit $LASTEXITCODE
+
+      # A part that runs out of time keeps what it has. The last job runs the rest.
+      - name: Run this part
+        shell: pwsh
+        env:
+          BUILD_SOURCEVERSION: ${{ github.sha }}
+          PART: ${{ matrix.part }}
+        run: |
+          $options = @('tools/TalosStep.Mutation/bin/Release/net10.0/TalosStep.Mutation.dll', 'campaign', 'campaign', '--scope', 'portable', '--shard', "$env:PART/12")
+          $run = Start-Process dotnet -ArgumentList $options -NoNewWindow -PassThru
+          $null = $run.Handle
+          if (-not $run.WaitForExit(310 * 60 * 1000)) {
+            $run.Kill($true)
+            $run.WaitForExit()
+            Write-Output '::warning::Out of time. The last job runs the mutants that are left.'
+            exit 0
+          }
+          exit $run.ExitCode
+
+      - name: Save the results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-part-${{ matrix.part }}
+          path: campaign/progress.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
+  campaign:
+    name: Join the parts
+    needs: shard
+    if: ${{ !cancelled() }}
+    runs-on: windows-latest
+    timeout-minutes: 355
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
-      - name: Run the campaign
+      - name: Build
         shell: pwsh
-        env:
-          BUILD_SOURCEVERSION: ${{ github.sha }}
-          PART: ${{ matrix.part }}
         run: |
-          if (Test-Path campaign/mutation-summary.json) { Write-Output 'The campaign is already complete.'; exit 0 }
           dotnet restore TalosStep.slnx --locked-mode
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet build TalosStep.slnx -c Release --no-restore
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $options = @('tools/TalosStep.Mutation/bin/Release/net10.0/TalosStep.Mutation.dll', 'campaign', 'campaign', '--scope', 'portable')
-          if (Test-Path campaign/progress.json) { $options += '--resume' }
-          $run = Start-Process dotnet -ArgumentList $options -NoNewWindow -PassThru
-          $null = $run.Handle
-          if (-not $run.WaitForExit(310 * 60 * 1000)) {
-            $run.Kill($true)
-            $run.WaitForExit()
-            if ($env:PART -eq '4') { Write-Output '::error::The campaign did not finish in four parts.'; exit 1 }
-            Write-Output 'Out of time. The next part continues from the saved progress.'
-            exit 0
-          }
-          exit $run.ExitCode
+          exit $LASTEXITCODE
 
-      - name: Save progress and reports
-        if: always()
+      - name: Download the results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: mutation-part-*
+          path: parts
+
+      - name: Join the results and check the score
+        shell: pwsh
+        timeout-minutes: 320
+        run: |
+          dotnet tools/TalosStep.Mutation/bin/Release/net10.0/TalosStep.Mutation.dll campaign campaign --scope portable --join parts
+          exit $LASTEXITCODE
+        env:
+          BUILD_SOURCEVERSION: ${{ github.sha }}
+
+      - name: Upload reports
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mutation
-          path: |
-            campaign/*.json
+          path: campaign/*.json
           if-no-files-found: warn
           overwrite: true
           retention-days: 30

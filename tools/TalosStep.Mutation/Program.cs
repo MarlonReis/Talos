@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using TalosStep.Mutation;
 
-const string usage = "inventory|probes|campaign|demo|self-check <output-directory> [limit] [--scope portable|full] [--previous <mutants.json>] [--justification <text-file>] [--resume]";
+const string usage = "inventory|probes|campaign|demo|self-check <output-directory> [limit] [--scope portable|full] [--previous <mutants.json>] [--justification <text-file>] [--resume] [--shard <part>/<parts>] [--join <folder>]";
 if (args.Length < 2 || args[0] is not ("campaign" or "probes" or "inventory" or "demo" or "self-check"))
     throw new ArgumentException(usage);
 var root = Environment.CurrentDirectory;
@@ -67,13 +67,21 @@ if (options.Previous != null)
 }
 if (args[0] == "inventory") return 0;
 
-int limit = options.Limit ?? catalog.Length;
+// A shard runs its part of the inventory and saves it. It gives no verdict. Joining the parts checks them against the whole inventory.
+var selected = options.Shard == null ? catalog : options.Shard.Select(catalog);
+if (selected.Length == 0) throw new InvalidDataException("This shard has no mutants. Use fewer shards.");
+int limit = options.Limit ?? selected.Length;
 if (limit < 1) throw new ArgumentOutOfRangeException(nameof(limit));
 // A finished or abandoned folder is never reused by accident. A resumed campaign must say so and must match its saved inventory.
 var progressFile = Path.Combine(report, "progress.json");
 IReadOnlyList<MutantResult>? saved = null;
 string inventoryId = Discovery.Hash(string.Join(",", catalog.Select(c => c.Id)));
-if (options.Resume)
+if (options.Join != null)
+{
+    saved = Progress.LoadAll(options.Join, inventoryId);
+    Console.WriteLine($"Joining {saved.Count} saved result(s).");
+}
+else if (options.Resume)
 {
     saved = Progress.Load(progressFile, inventoryId);
     Console.WriteLine($"Resuming with {saved.Count} saved result(s).");
@@ -91,8 +99,14 @@ if (coverageRun.Status != TrialStatus.Passed) throw new InvalidOperationExceptio
 var coverage = new EvidenceCoverage(TrialEvidence.Read(Path.Combine(report, "trials", ProcessTrialRunner.CoverageKey), suites));
 // The baseline has already run. Reuse its result rather than running the original a second time.
 var campaign = new CampaignRunner(new ReplayBaseline(baselineRun, runner), coverage, TimeProvider.System);
-var (baseline, results) = await campaign.RunAsync(catalog, limit, CancellationToken.None,
+var (baseline, results) = await campaign.RunAsync(selected, limit, CancellationToken.None,
     soFar => Progress.Save(progressFile, inventoryId, soFar), saved);
+
+if (options.Shard != null)
+{
+    Console.WriteLine($"Shard {options.Shard.Part} of {options.Shard.Parts}: {results.Count} of {selected.Length} mutants have a result. Join the shards to get the verdict.");
+    return results.Count == selected.Length ? 0 : 1;
+}
 
 var context = new CampaignContext(Environment.GetEnvironmentVariable("BUILD_SOURCEVERSION") ?? "local",
     System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription, "Release", scope.Name, scope.Modules, scope.Suite,
@@ -117,13 +131,16 @@ internal static class ProductionManifest
 }
 
 /// <summary>Command line options after the report folder. A bare number is the limit.</summary>
-internal sealed record Options(int? Limit, string? Scope, string? Previous, string? Justification, bool Resume = false)
+internal sealed record Options(int? Limit, string? Scope, string? Previous, string? Justification, bool Resume = false,
+    Shard? Shard = null, string? Join = null)
 {
     public static Options Parse(string[] args)
     {
         int? limit = null;
         string? scope = null, previous = null, justification = null;
         bool resume = false;
+        Shard? shard = null;
+        string? join = null;
         for (int i = 0; i < args.Length; i++)
         {
             switch (args[i])
@@ -132,6 +149,8 @@ internal sealed record Options(int? Limit, string? Scope, string? Previous, stri
                 case "--previous": previous = Next(args, ref i); break;
                 case "--justification": justification = File.ReadAllText(Next(args, ref i)); break;
                 case "--resume": resume = true; break;
+                case "--shard": shard = Shard.Parse(Next(args, ref i)); break;
+                case "--join": join = Next(args, ref i); break;
                 default:
                     if (!int.TryParse(args[i], NumberStyles.None, CultureInfo.InvariantCulture, out int value))
                         throw new ArgumentException("Unexpected argument: " + args[i]);
@@ -139,7 +158,9 @@ internal sealed record Options(int? Limit, string? Scope, string? Previous, stri
                     break;
             }
         }
-        return new(limit, scope, previous, justification, resume);
+        if (join != null && (shard != null || resume))
+            throw new ArgumentException("--join reads finished shards. Do not combine it with --shard or --resume.");
+        return new(limit, scope, previous, justification, resume, shard, join);
     }
 
     private static string Next(string[] args, ref int index) =>

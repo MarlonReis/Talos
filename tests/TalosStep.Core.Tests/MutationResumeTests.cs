@@ -190,4 +190,79 @@ public sealed class MutationResumeTests
         Assert.IsTrue(combined.Resume);
         Assert.AreEqual(10, combined.Limit);
     }
+
+    // ---- Shards ------------------------------------------------------------------------------------------------
+
+    [TestMethod]
+    public async Task Shards_WhenJoined_CoverEveryMutantOnceAndRunNothingAgain()
+    {
+        var changes = Changes();
+        string folder = Directory.CreateTempSubdirectory("talos-shards-").FullName;
+        try
+        {
+            for (int part = 1; part <= 3; part++)
+            {
+                var (_, results) = await Run(new KillingRunner(), new Shard(part, 3).Select(changes));
+                string own = Directory.CreateDirectory(Path.Combine(folder, "shard-" + part)).FullName;
+                Progress.Save(Path.Combine(own, "progress.json"), "i", results);
+            }
+            var joined = Progress.LoadAll(folder, "i");
+            CollectionAssert.AreEquivalent(changes.Select(c => c.Id).ToArray(), joined.Select(r => r.MutantId).ToArray());
+            var runner = new KillingRunner();
+            var (_, whole) = await Run(runner, changes, done: joined);
+            Assert.AreEqual(0, runner.Asked.Count);
+            Assert.IsTrue(CampaignGate.Evaluate(changes.Length, whole.Select(r => r.Outcome).ToArray()).Passed);
+        }
+        finally { Directory.Delete(folder, true); }
+    }
+
+    [TestMethod]
+    public async Task Shards_WhenOneIsMissing_LeaveItsMutantsToRun()
+    {
+        var changes = Changes();
+        var (_, first) = await Run(new KillingRunner(), new Shard(1, 2).Select(changes));
+        var runner = new KillingRunner();
+        await Run(runner, changes, done: first);
+        CollectionAssert.AreEqual(new Shard(2, 2).Select(changes).Select(c => c.Id).ToArray(), runner.Asked.ToArray());
+    }
+
+    [TestMethod]
+    public void LoadAll_WithoutAnySavedFileOrWithAnotherInventory_Refuses()
+    {
+        string folder = Directory.CreateTempSubdirectory("talos-shards-").FullName;
+        try
+        {
+            Assert.ThrowsExactly<InvalidDataException>(() => Progress.LoadAll(Path.Combine(folder, "absent"), "i"));
+            Assert.ThrowsExactly<InvalidDataException>(() => Progress.LoadAll(folder, "i"));
+            Progress.Save(Path.Combine(folder, "progress.json"), "other", [Result("a")]);
+            Assert.ThrowsExactly<InvalidDataException>(() => Progress.LoadAll(folder, "i"));
+        }
+        finally { Directory.Delete(folder, true); }
+    }
+
+    [TestMethod]
+    public void ShardAndJoin_AreReadFromTheCommandLine()
+    {
+        Assert.AreEqual(new Shard(2, 12), Options.Parse(["--shard", "2/12"]).Shard);
+        Assert.AreEqual("parts", Options.Parse(["--join", "parts"]).Join);
+        Assert.IsNull(Options.Parse([]).Shard);
+        Assert.IsNull(Options.Parse([]).Join);
+    }
+
+    [TestMethod]
+    [DataRow("0/2")]
+    [DataRow("3/2")]
+    [DataRow("1")]
+    [DataRow("1/2/3")]
+    [DataRow("a/2")]
+    [DataRow("-1/2")]
+    public void Shard_WithAnInvalidPart_IsRejected(string text) =>
+        Assert.ThrowsExactly<ArgumentException>(() => Options.Parse(["--shard", text]));
+
+    [TestMethod]
+    public void Join_WithShardOrResume_IsRejected()
+    {
+        Assert.ThrowsExactly<ArgumentException>(() => Options.Parse(["--join", "p", "--shard", "1/2"]));
+        Assert.ThrowsExactly<ArgumentException>(() => Options.Parse(["--join", "p", "--resume"]));
+    }
 }
