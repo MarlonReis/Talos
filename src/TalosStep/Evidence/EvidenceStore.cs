@@ -27,7 +27,10 @@ internal sealed class PhysicalEvidenceFiles : IEvidenceFiles
 
     public long FreeSpace(string path)
     {
-        if(!GetDiskFreeSpaceExW(path,out var available,out _,out _)) throw new IOException("The free space could not be read.",Marshal.GetLastWin32Error());
+        // The error is read right after the call. Any code between the two, such as a coverage probe, may reset it.
+        bool read=GetDiskFreeSpaceExW(path,out var available,out _,out _);
+        int error=Marshal.GetLastPInvokeError();
+        if(!read) throw new IOException("The free space could not be read.",error);
         return (long)Math.Min(available,long.MaxValue);
     }
 }

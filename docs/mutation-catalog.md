@@ -8,7 +8,7 @@ The operators, the ID recipe and the `Rules` list are those of version 3, with o
 
 | Scope | Mutants | Modules |
 |---|---|---|
-| `full` | 923 | TalosStep 498, TalosStep.Lifecycle 169, TalosStep.Gherkin 190, TalosStep.Core 66 |
+| `full` | 924 | TalosStep 499, TalosStep.Lifecycle 169, TalosStep.Gherkin 190, TalosStep.Core 66 |
 | `portable` | 256 | TalosStep.Gherkin 190, TalosStep.Core 66 |
 
 These are the counts of the current revision. By operator: 340 `ReplaceOperator`, 168 `NegateCondition`, 134 `ChangeConstant`, 128 `FlipBoolean`, 106 `RemoveCall` and 47 `DefaultReturn`.

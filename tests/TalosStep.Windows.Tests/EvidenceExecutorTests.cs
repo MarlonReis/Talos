@@ -318,13 +318,11 @@ public sealed class RealCaptureTests
         Assert.IsTrue(longestRun >= 100, "The protected field is covered by one solid block.");
         Assert.IsTrue(black > 0);
         Assert.IsTrue(colors.Count(c => c != Color.Black.ToArgb()) > 4, "The rest of the window stays readable.");
-        string path = Path.Combine(Path.GetTempPath(), "talos-proof-" + Guid.NewGuid().ToString("N") + ".png");
-        try
-        {
-            await File.WriteAllBytesAsync(path, png, TestContext.CancellationToken);
-            TestContext.AddResultFile(path);
-        }
-        finally { File.Delete(path); }
+        // The file stays in the results folder, because the test platform copies attachments after the test ends.
+        string folder = Directory.CreateDirectory(TestContext.TestResultsDirectory ?? Path.GetTempPath()).FullName;
+        string path = Path.Combine(folder, "talos-proof-" + Guid.NewGuid().ToString("N") + ".png");
+        await File.WriteAllBytesAsync(path, png, TestContext.CancellationToken);
+        TestContext.AddResultFile(path);
     }
 
     [TestMethod]
