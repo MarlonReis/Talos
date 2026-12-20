@@ -57,6 +57,21 @@ jobs:
             Write-Output "::error title=$($test.testName -replace '[,:%]', ' ')::$($reason -replace '%', '%25')"
           }
 
+      # Lists what kept the gate closed, so the reason shows on the run page without the logs.
+      - name: List coverage gaps
+        if: ${{ failure() }}
+        shell: pwsh
+        run: |
+          $file = Get-ChildItem artifacts/*/coverage-summary.json -ErrorAction SilentlyContinue | Select-Object -Last 1
+          if (-not $file) { Write-Output 'No coverage report.'; exit 0 }
+          $summary = Get-Content $file -Raw | ConvertFrom-Json
+          foreach ($metric in $summary.metrics | Where-Object { $_.covered -ne $_.total }) {
+            Write-Output "::error title=Coverage $($metric.module)::$($metric.metric) $($metric.covered) of $($metric.total)"
+          }
+          Write-Output "Gaps: $(@($summary.gaps).Count)"
+          foreach ($gap in $summary.gaps | Select-Object -First 10) { Write-Output "::error title=Coverage gap::$($gap -replace '%', '%25')" }
+          if (-not (Get-ChildItem artifacts/*/*.branches -ErrorAction SilentlyContinue)) { Write-Output '::error title=Branch probes::The branch probes produced no result. See probe-run in the reports.' }
+
       # Shows the measured share of lines, rounded down, even when the gate fails. The tool writes no report when a test fails, and the badge then says so.
       - name: Read line coverage
         id: result
