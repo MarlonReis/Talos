@@ -1,0 +1,82 @@
+name: Coverage
+
+# Runs the quality mode: both test suites and the gate that asks for complete line, method, block and branch coverage.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Tests and coverage gate
+    runs-on: windows-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    outputs:
+      message: ${{ steps.result.outputs.message }}
+      color: ${{ steps.result.outputs.color }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Run tests and measure coverage
+        shell: pwsh
+        run: .\Verify.cmd quality
+        env:
+          BUILD_SOURCEVERSION: ${{ github.sha }}
+
+      # Shows the measured share of lines, rounded down, even when the gate fails. Without a report the badge keeps its last value.
+      - name: Read line coverage
+        id: result
+        if: always()
+        shell: pwsh
+        run: |
+          $file = Get-ChildItem artifacts/*/coverage-summary.json -ErrorAction SilentlyContinue | Select-Object -Last 1
+          if (-not $file) { Write-Output 'No coverage report.'; exit 0 }
+          $lines = (Get-Content $file -Raw | ConvertFrom-Json).metrics | Where-Object metric -eq 'lines'
+          $covered = ($lines | Measure-Object covered -Sum).Sum
+          $total = ($lines | Measure-Object total -Sum).Sum
+          if (-not $total) { Write-Output 'Empty coverage report.'; exit 0 }
+          $percent = [math]::Floor(1000 * $covered / $total) / 10
+          $color = if ($percent -eq 100) { 'brightgreen' } elseif ($percent -ge 90) { 'green' } elseif ($percent -ge 75) { 'yellow' } else { 'red' }
+          $text = $percent.ToString([cultureinfo]::InvariantCulture)
+          "message=$text%" >> $env:GITHUB_OUTPUT
+          "color=$color" >> $env:GITHUB_OUTPUT
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-reports
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
+
+  badge:
+    name: Coverage badge
+    needs: quality
+    if: always() && github.ref == 'refs/heads/main' && needs.quality.outputs.message != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/badge.yml
+    with:
+      file: coverage.json
+      label: coverage
+      message: ${{ needs.quality.outputs.message }}
+      color: ${{ needs.quality.outputs.color }}

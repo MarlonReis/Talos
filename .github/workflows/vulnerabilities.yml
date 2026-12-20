@@ -1,0 +1,36 @@
+name: Vulnerabilities
+
+# Fails when NuGet.org lists a known vulnerability, of any severity, in a direct or indirect package.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '29 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    name: NuGet packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Audit packages
+        run: >-
+          dotnet restore TalosStep.slnx --locked-mode -p:EnableWindowsTargeting=true
+          -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low
+          "-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905"

@@ -1,0 +1,49 @@
+name: Badge
+
+# Writes one result to the badges branch, where the README badges read it. Only other workflows call this one.
+on:
+  workflow_call:
+    inputs:
+      file: { type: string, required: true }
+      label: { type: string, required: true }
+      message: { type: string, required: true }
+      color: { type: string, required: true }
+
+permissions: {}
+
+jobs:
+  write:
+    name: Write badge
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: badges-branch
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - name: Write the result to the badges branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE: ${{ inputs.file }}
+          LABEL: ${{ inputs.label }}
+          MESSAGE: ${{ inputs.message }}
+          COLOR: ${{ inputs.color }}
+        run: |
+          gh auth setup-git
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          url="https://github.com/$GITHUB_REPOSITORY.git"
+          if git ls-remote --exit-code --heads "$url" badges > /dev/null; then
+            git clone --quiet --depth 1 --branch badges "$url" badges
+          else
+            git init --quiet --initial-branch badges badges
+            git -C badges remote add origin "$url"
+          fi
+          cd badges
+          jq -n --arg label "$LABEL" --arg message "$MESSAGE" --arg color "$COLOR" \
+            '{schemaVersion: 1, label: $label, message: $message, color: $color}' > "$FILE"
+          git add -- "$FILE"
+          if git diff --cached --quiet; then echo 'No change.'; exit 0; fi
+          git commit --quiet -m "Update $FILE from ${GITHUB_SHA::7}"
+          git push --quiet origin badges
