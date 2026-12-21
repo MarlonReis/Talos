@@ -210,12 +210,22 @@ jobs:
         with:
           subject-path: feed/*.nupkg
 
+      # The NuGet.org profile name (not the email) comes from the NUGET_USER secret, so the workflow does not name an account.
+      - name: Check the NuGet.org account
+        env:
+          NUGET_USER: ${{ secrets.NUGET_USER }}
+        run: |
+          if [ -z "$NUGET_USER" ]; then
+            echo '::error::Add the NUGET_USER secret, with your NuGet.org profile name, to the nuget environment or the repository.'
+            exit 1
+          fi
+
       # Exchanges the identity of this run for a key that lasts one hour. No key is stored in the repository.
       - name: Sign in to NuGet.org
         id: login
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         with:
-          user: marlonreis
+          user: ${{ secrets.NUGET_USER }}
 
       # The symbol package next to each package is sent with it. A rerun skips what was already published.
       - name: Push packages
