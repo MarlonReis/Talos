@@ -1,6 +1,8 @@
 <Project>
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
-    <None Include="$(RootDir)README.md" Pack="true" PackagePath="/" />
+    <!-- Each package has its own page on NuGet.org, written for that package, and the same icon. -->
+    <None Include="$(RootDir)docs/nuget/$(MSBuildProjectName).md" Pack="true" PackagePath="README.md" />
+    <None Include="$(RootDir)docs/assets/icon.png" Pack="true" PackagePath="icon.png" />
     <None Include="$(RootDir)docs/acceptance.md;$(RootDir)docs/validation.md;$(RootDir)docs/validation.json;$(RootDir)docs/requirement-tests.json;$(RootDir)docs/test-inventory.json" Pack="true" PackagePath="docs/" />
     <None Include="$(RootDir)docs/assets/talosstep-logo.png" Pack="true" PackagePath="docs/assets/" />
   </ItemGroup>
