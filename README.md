@@ -1031,6 +1031,14 @@ if ($verificationExitCode -ne 0) { throw 'Inspect the run reports under artifact
 
 [release.yml](.github/workflows/release.yml) publishes the five libraries when you push a tag. NuGet.org trusts that workflow file, so no API key is stored.
 
+Set it up once:
+
+1. On NuGet.org, open your user menu, then **Trusted Publishing**, and add a policy with repository owner `MarlonReis`, repository `Talos`, workflow file `release.yml` (the name only, without the folder) and environment `nuget`.
+2. On GitHub, in **Settings > Environments**, create the `nuget` environment. Add yourself as a required reviewer to approve each release by hand.
+3. In that environment, add the secret `NUGET_USER` with your NuGet.org profile name, not your email.
+
+Then publish:
+
 1. Merge the change into `main`. The tag sets the version, so `Directory.Build.props` does not need to change.
 2. Start the Release workflow by hand on `main`. A manual run tests and packs, and publishes nothing.
 3. Tag the commit on `main` with the version you want to publish and push the tag:
