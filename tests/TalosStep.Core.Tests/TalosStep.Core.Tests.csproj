@@ -9,6 +9,7 @@
   <ItemGroup>
     <Compile Include="../AssemblyTrace.cs" Link="AssemblyTrace.cs" />
     <ProjectReference Include="../../src/TalosStep.Core/TalosStep.Core.csproj" />
+    <ProjectReference Include="../../src/TalosStep/TalosStep.csproj" />
     <ProjectReference Include="../../src/TalosStep.Gherkin/TalosStep.Gherkin.csproj" />
     <ProjectReference Include="../../tools/TalosStep.Quality/TalosStep.Quality.csproj" />
     <ProjectReference Include="../../tools/TalosStep.Mutation/TalosStep.Mutation.csproj" />

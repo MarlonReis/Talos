@@ -103,9 +103,9 @@
       "talosstep": {
         "type": "Project",
         "dependencies": {
-          "TalosStep.Core": "[0.2.0-preview.2, )",
-          "TalosStep.Gherkin": "[0.2.0-preview.2, )",
-          "TalosStep.Lifecycle": "[0.2.0-preview.2, )"
+          "TalosStep.Core": "[0.1.0, )",
+          "TalosStep.Gherkin": "[0.1.0, )",
+          "TalosStep.Lifecycle": "[0.1.0, )"
         }
       },
       "talosstep.core": {
@@ -116,6 +116,12 @@
       },
       "talosstep.lifecycle": {
         "type": "Project"
+      },
+      "talosstep.windows": {
+        "type": "Project",
+        "dependencies": {
+          "TalosStep": "[0.1.0, )"
+        }
       }
     }
   }

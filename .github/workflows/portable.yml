@@ -1,0 +1,60 @@
+name: Portable
+
+# Builds every project on Linux and macOS, the Windows ones against the official targeting packs, and runs the quality mode of verify.sh:
+# the portable suite, the dependency audit and complete coverage of the modules that suite tests by itself. The desktop suite needs Windows
+# and runs in the Coverage workflow.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: portable-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Portable quality on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Run tests and measure coverage
+        run: ./verify.sh quality
+        env:
+          BUILD_SOURCEVERSION: ${{ github.sha }}
+
+      - name: List coverage gaps
+        if: ${{ failure() }}
+        run: |
+          file=$(ls artifacts/*/coverage-summary.json 2>/dev/null | tail -n 1)
+          if [ -z "$file" ]; then echo 'No coverage report.'; exit 0; fi
+          jq -r '.gaps[:10][] | "::error title=Coverage gap::" + .' "$file"
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: portable-reports-${{ matrix.os }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30

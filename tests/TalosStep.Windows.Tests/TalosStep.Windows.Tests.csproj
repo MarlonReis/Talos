@@ -15,7 +15,7 @@
     <Compile Include="../TalosStep.Core.Tests/ManualClock.cs" Link="ManualClock.cs" />
     <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.dll" Private="true" />
     <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" Private="true" />
-    <ProjectReference Include="../../src/TalosStep/TalosStep.csproj" />
+    <ProjectReference Include="../../src/TalosStep.Windows/TalosStep.Windows.csproj" />
     <None Include="../../support/*.feature" Link="Features/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Features/*.feature" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../tools/TalosStep.Generator/TalosStep.Generator.csproj" ReferenceOutputAssembly="false" />

@@ -35,10 +35,10 @@ public sealed record BinaryProof(string Module, Guid ModuleId, string AssemblySh
         return new(module, id, Digest(path), Digest(symbols));
     }
 
-    public static void VerifyLoaded(string root, string run)
+    public static void VerifyLoaded(string root, string run, bool portable = false)
     {
         var verified = new List<BinaryProof>();
-        foreach (var name in Inventory.Production(root))
+        foreach (var name in Inventory.Gated(root, portable))
         {
             var path = Directory.GetFiles(Path.Combine(root, "src", name, "bin", "Release"), name + ".dll",
                 SearchOption.AllDirectories).Single(p => !p.Split(Path.DirectorySeparatorChar).Contains("ref"));
