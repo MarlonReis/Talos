@@ -13,6 +13,7 @@
     <Authors>TalosStep</Authors>
     <Version>0.1.0</Version>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
     <DebugType>portable</DebugType>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/MarlonReis/Talos</RepositoryUrl>

@@ -286,13 +286,16 @@ async Task<bool> PackageAsync()
             !zip.Entries.Any(e=>e.Name==name+".xml") ||
             metadata.Descendants().Where(x=>x.Name.LocalName=="dependency").Any(x=>!modules.Contains((string?)x.Attribute("id")??"")))
             return false;
-        foreach(var asset in new[]{"README.md","docs/assets/talosstep-logo.png"})
+        if(metadata.Elements().SingleOrDefault(x=>x.Name.LocalName=="readme")?.Value!="README.md" ||
+            metadata.Elements().SingleOrDefault(x=>x.Name.LocalName=="icon")?.Value!="icon.png") return false;
+        foreach(var (entryName,source) in new[]{("README.md",$"docs/nuget/{name}.md"),("icon.png","docs/assets/icon.png"),
+            ("docs/assets/talosstep-logo.png","docs/assets/talosstep-logo.png")})
         {
-            var entry=zip.GetEntry(asset);
+            var entry=zip.GetEntry(entryName);
             if(entry==null) return false;
             using var input=entry.Open();
             if(!System.Security.Cryptography.SHA256.HashData(input)
-                .SequenceEqual(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(asset)))) return false;
+                .SequenceEqual(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(source)))) return false;
         }
         if(zip.Entries.Any(e=>e.Name.EndsWith(".vsix",StringComparison.OrdinalIgnoreCase) ||
             (e.Name.EndsWith(".dll",StringComparison.OrdinalIgnoreCase) && !modules.Contains(Path.GetFileNameWithoutExtension(e.Name))))) return false;
