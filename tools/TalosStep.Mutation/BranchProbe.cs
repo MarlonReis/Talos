@@ -182,7 +182,9 @@ internal sealed class BranchProbe(SemanticModel model, string file, List<string>
             var rewritten=probe.Visit(tree.GetRoot())!;
             // The unmodified build already passed nullable analysis. Generic identity calls can
             // erase nullable flow information in the temporary measurement build only.
-            string result="#nullable disable warnings\n"+rewritten.ToFullString();
+            // Every module gets its own internal probe type. A module that sees the internals of another one (TalosStep.Windows sees
+            // TalosStep) therefore sees two, and CS0436 says the module's own type is used. That is the intended one, so it is not an error.
+            string result=FileHeader+rewritten.ToFullString();
             var errors=CSharpSyntaxTree.ParseText(result,(CSharpParseOptions)tree.Options)
                 .GetDiagnostics().Where(d=>d.Severity==DiagnosticSeverity.Error).ToArray();
             if(errors.Length!=0) throw new InvalidDataException("Invalid probe rewrite for "+rel+": "+errors[0]);
@@ -194,7 +196,10 @@ internal sealed class BranchProbe(SemanticModel model, string file, List<string>
         File.WriteAllText(Path.Combine(work,Path.GetRelativePath(root,module.Folder),"Probe.g.cs"),RuntimeSource);
     }
 
+    internal const string FileHeader="#nullable disable warnings\n#pragma warning disable CS0436\n";
+
     internal const string RuntimeSource="""
+        #pragma warning disable CS0436
         namespace TalosBranch;
         internal static class Probe
         {
