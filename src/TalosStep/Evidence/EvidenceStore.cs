@@ -30,6 +30,7 @@ internal interface IEvidenceFiles
     /// <summary>Bytes available to the current user on the volume that holds the path.</summary>
     /// <param name="path">A folder on the volume.</param>
     /// <returns>The number of bytes.</returns>
+    /// <exception cref="IOException">The volume could not be read.</exception>
     long FreeSpace(string path);
 }
 
@@ -71,8 +72,9 @@ internal sealed class EvidenceStore(string folder,IEvidenceFiles files)
     }
 
     /// <summary>Writes a file so that a reader sees either all of it or nothing.</summary>
-    /// <param name="name">The final file name. It must not exist yet.</param>
+    /// <param name="name">The final file name.</param>
     /// <param name="bytes">The content.</param>
+    /// <exception cref="IOException">The disk is full or the final file already exists.</exception>
     internal void Publish(string name,byte[] bytes)
     {
         string path=PathOf(name);

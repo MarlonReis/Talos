@@ -63,7 +63,7 @@ internal static class ControlActions
     /// <returns>The action, or null.</returns>
     public static IControlAction? For(Operation operation) => _byOperation.GetValueOrDefault(operation);
 
-    /// <summary>Gets a UI Automation pattern from a control.</summary>
+    /// <summary>Asks a control for the UI Automation pattern that an action needs.</summary>
     /// <typeparam name="T">The type of the pattern.</typeparam>
     /// <param name="element">The control.</param>
     /// <param name="pattern">The identifier of the pattern.</param>

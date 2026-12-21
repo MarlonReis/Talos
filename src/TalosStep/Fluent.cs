@@ -316,6 +316,7 @@ public interface IScenarioStart
     /// <param name="step">Adds the actions. It runs at once, while the plan is built.</param>
     /// <returns>The next choices: And, But or When.</returns>
     /// <exception cref="ArgumentException"><paramref name="text"/> is blank.</exception>
+    /// <exception cref="InvalidOperationException">The plan already ran and <paramref name="step"/> adds a command.</exception>
     /// <example>
     /// Write a whole scenario.
     /// <code language="csharp">
@@ -338,6 +339,7 @@ public interface IGiven
     /// <param name="step">Adds the actions. It runs at once, while the plan is built.</param>
     /// <returns>The same choices again.</returns>
     /// <exception cref="ArgumentException"><paramref name="text"/> is blank.</exception>
+    /// <exception cref="InvalidOperationException">The plan already ran and <paramref name="step"/> adds a command.</exception>
     IGiven And(string text,Action<IUiActions> step);
 
     /// <summary>Adds an exception to the starting point. It works like <see cref="And"/> and only reads better.</summary>
@@ -345,6 +347,7 @@ public interface IGiven
     /// <param name="step">Adds the actions. It runs at once, while the plan is built.</param>
     /// <returns>The same choices again.</returns>
     /// <exception cref="ArgumentException"><paramref name="text"/> is blank.</exception>
+    /// <exception cref="InvalidOperationException">The plan already ran and <paramref name="step"/> adds a command.</exception>
     IGiven But(string text,Action<IUiActions> step);
 
     /// <summary>Describes the action under test.</summary>
@@ -352,6 +355,7 @@ public interface IGiven
     /// <param name="step">Adds the actions. It runs at once, while the plan is built.</param>
     /// <returns>The next choices: And, But or Then.</returns>
     /// <exception cref="ArgumentException"><paramref name="text"/> is blank.</exception>
+    /// <exception cref="InvalidOperationException">The plan already ran and <paramref name="step"/> adds a command.</exception>
     /// <remarks><b>Tip:</b> Keep one main action here. A scenario with several usually hides several tests.</remarks>
     IWhen When(string text,Action<IUiActions> step);
 }
@@ -364,6 +368,7 @@ public interface IWhen
     /// <param name="step">Adds the actions. It runs at once, while the plan is built.</param>
     /// <returns>The same choices again.</returns>
     /// <exception cref="ArgumentException"><paramref name="text"/> is blank.</exception>
+    /// <exception cref="InvalidOperationException">The plan already ran and <paramref name="step"/> adds a command.</exception>
     IWhen And(string text,Action<IUiActions> step);
 
     /// <summary>Adds an exception to the action. It works like <see cref="And"/> and only reads better.</summary>
@@ -371,6 +376,7 @@ public interface IWhen
     /// <param name="step">Adds the actions. It runs at once, while the plan is built.</param>
     /// <returns>The same choices again.</returns>
     /// <exception cref="ArgumentException"><paramref name="text"/> is blank.</exception>
+    /// <exception cref="InvalidOperationException">The plan already ran and <paramref name="step"/> adds a command.</exception>
     IWhen But(string text,Action<IUiActions> step);
 
     /// <summary>Describes the expected result. Only checks are allowed.</summary>
@@ -378,6 +384,7 @@ public interface IWhen
     /// <param name="step">Adds the checks. It runs at once, while the plan is built.</param>
     /// <returns>The next choices: And, But or run the scenario.</returns>
     /// <exception cref="ArgumentException"><paramref name="text"/> is blank.</exception>
+    /// <exception cref="InvalidOperationException">The plan already ran and <paramref name="step"/> adds a command.</exception>
     IThen Then(string text,Action<IAssertions> step);
 }
 
@@ -389,6 +396,7 @@ public interface IThen : IExecutable
     /// <param name="step">Adds the checks. It runs at once, while the plan is built.</param>
     /// <returns>The same choices again.</returns>
     /// <exception cref="ArgumentException"><paramref name="text"/> is blank.</exception>
+    /// <exception cref="InvalidOperationException">The plan already ran and <paramref name="step"/> adds a command.</exception>
     IThen And(string text,Action<IAssertions> step);
 
     /// <summary>Adds an exception to the expected result, such as a message that must not appear.</summary>
@@ -396,6 +404,7 @@ public interface IThen : IExecutable
     /// <param name="step">Adds the checks. It runs at once, while the plan is built.</param>
     /// <returns>The same choices again.</returns>
     /// <exception cref="ArgumentException"><paramref name="text"/> is blank.</exception>
+    /// <exception cref="InvalidOperationException">The plan already ran and <paramref name="step"/> adds a command.</exception>
     IThen But(string text,Action<IAssertions> step);
 }
 

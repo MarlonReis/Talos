@@ -38,6 +38,7 @@ public static class Talos
     /// <returns>A builder that already has those settings.</returns>
     /// <exception cref="FileNotFoundException"><paramref name="configurationPath"/> does not exist.</exception>
     /// <exception cref="System.Text.Json.JsonException">The settings file is malformed or has an unknown key.</exception>
+    /// <exception cref="InvalidDataException">The settings file holds only <c>null</c>.</exception>
     /// <exception cref="ArgumentException">A <c>TALOSSTEP_*</c> variable cannot be read. The message names every one of them.</exception>
     /// <example>
     /// Build a suite and run one test.
@@ -56,13 +57,18 @@ public static class Talos
     /// <param name="path">The absolute path of the <c>.exe</c> file.</param>
     /// <returns>A builder. Continue with <see cref="SuiteBuilder.Window"/> for a single test.</returns>
     /// <exception cref="System.Text.Json.JsonException">The settings file is malformed or has an unknown key.</exception>
+    /// <exception cref="InvalidDataException">The settings file holds only <c>null</c>.</exception>
     /// <exception cref="ArgumentException">A <c>TALOSSTEP_*</c> variable cannot be read.</exception>
     public static SuiteBuilder Application(string path)=>Configure().Application(path);
 
     /// <summary>Creates a test that starts the program named in the settings and uses its window.</summary>
     /// <param name="title">The exact title of the main window.</param>
     /// <returns>A plan. Add actions and checks, and then run it.</returns>
-    /// <exception cref="ArgumentException">A setting is invalid, for example when no application is configured.</exception>
+    /// <exception cref="ArgumentException">
+    /// A setting or a <c>TALOSSTEP_*</c> variable is invalid, for example when no application is configured.
+    /// </exception>
+    /// <exception cref="System.Text.Json.JsonException">The settings file is malformed or has an unknown key.</exception>
+    /// <exception cref="InvalidDataException">The settings file holds only <c>null</c>.</exception>
     /// <exception cref="PlatformNotSupportedException">The system is not Windows.</exception>
     /// <exception cref="InvalidOperationException">The <c>TalosStep.Windows</c> package is not referenced.</exception>
     public static IDirect Window(string title)=>Configure().Window(title);
@@ -70,7 +76,9 @@ public static class Talos
     /// <summary>Creates a test for a window that is already open. The test never closes it.</summary>
     /// <param name="title">The exact title of the window. It must be the only window with that title.</param>
     /// <returns>A plan. Add actions and checks, and then run it.</returns>
-    /// <exception cref="ArgumentException">A setting is invalid.</exception>
+    /// <exception cref="ArgumentException">A setting or a <c>TALOSSTEP_*</c> variable is invalid.</exception>
+    /// <exception cref="System.Text.Json.JsonException">The settings file is malformed or has an unknown key.</exception>
+    /// <exception cref="InvalidDataException">The settings file holds only <c>null</c>.</exception>
     /// <exception cref="PlatformNotSupportedException">The system is not Windows.</exception>
     /// <exception cref="InvalidOperationException">The <c>TalosStep.Windows</c> package is not referenced.</exception>
     /// <remarks><b>Tip:</b> Use <c>Talos.Application(path).AttachToWindow(title)</c> to accept only a window of that program.</remarks>

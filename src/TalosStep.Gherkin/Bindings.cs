@@ -161,6 +161,7 @@ public sealed class Bindings<T> : IStepBinder<T>
     }
 
     /// <inheritdoc/>
+    /// <exception cref="RegexMatchTimeoutException">A pattern needed more than 250 ms for a sentence.</exception>
     public StepExecution<T> Bind(ScenarioCase item)
     {
         var bound=ImmutableArray.CreateBuilder<BoundStep<T>>();
@@ -182,5 +183,6 @@ public sealed class Bindings<T> : IStepBinder<T>
     /// <param name="item">The case to bind.</param>
     /// <returns>A function that runs the case with a context and a token.</returns>
     /// <exception cref="FormatException">A step has no definition, has more than one, or has an argument that could not be converted.</exception>
+    /// <exception cref="RegexMatchTimeoutException">A pattern needed more than 250 ms for a sentence.</exception>
     public Func<T,CancellationToken,Task> Resolve(ScenarioCase item) => Bind(item).RunAsync;
 }

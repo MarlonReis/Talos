@@ -20,6 +20,10 @@ public enum Recording
 /// <see cref="SuiteBuilder"/>.
 /// </summary>
 /// <remarks>
+/// <para>
+/// A value out of its range is not corrected. <see cref="SuiteBuilder.Build"/> refuses it with <see cref="ArgumentException"/> and
+/// names it in the message.
+/// </para>
 /// <para>Each source overrides only the values it names:</para>
 /// <code language="text">
 /// defaults --> talosstep.json --> TALOSSTEP_* variables --> fluent calls
@@ -55,20 +59,20 @@ public sealed record Settings
     public string? ReadyControl {get;init;}
 
     /// <summary>
-    /// The time to find the main window, in milliseconds. The default is 30000. JSON <c>openTimeoutMs</c>, variable
-    /// <c>TALOSSTEP_OPEN_TIMEOUT_MS</c>.
+    /// The time to find the main window, in milliseconds. From 1 to 86400000, which is 24 hours. The default is 30000. JSON
+    /// <c>openTimeoutMs</c>, variable <c>TALOSSTEP_OPEN_TIMEOUT_MS</c>.
     /// </summary>
     public int OpenTimeoutMs {get;init;}=30000;
 
     /// <summary>
-    /// The time of one step with its retries, in milliseconds. The default is 10000. JSON <c>stepTimeoutMs</c>, variable
-    /// <c>TALOSSTEP_STEP_TIMEOUT_MS</c>.
+    /// The time of one step with its retries, in milliseconds. From 1 to 86400000, which is 24 hours. The default is 10000. JSON
+    /// <c>stepTimeoutMs</c>, variable <c>TALOSSTEP_STEP_TIMEOUT_MS</c>.
     /// </summary>
     public int StepTimeoutMs {get;init;}=10000;
 
     /// <summary>
-    /// The time of the whole attempt, in milliseconds. The default is 120000. JSON <c>attemptTimeoutMs</c>, variable
-    /// <c>TALOSSTEP_ATTEMPT_TIMEOUT_MS</c>.
+    /// The time of the whole attempt, in milliseconds. From 1 to 86400000, which is 24 hours. The default is 120000. JSON
+    /// <c>attemptTimeoutMs</c>, variable <c>TALOSSTEP_ATTEMPT_TIMEOUT_MS</c>.
     /// </summary>
     public int AttemptTimeoutMs {get;init;}=120000;
 
@@ -112,8 +116,8 @@ public sealed record Settings
     public int QueueCapacity {get;init;}=8;
 
     /// <summary>
-    /// The time to finish the video or the last picture, in milliseconds. The default is 30000. JSON <c>finalizationTimeoutMs</c>,
-    /// variable <c>TALOSSTEP_FINALIZATION_TIMEOUT_MS</c>.
+    /// The time to finish the video or the last picture, in milliseconds. From 1 to 86400000, which is 24 hours. The default is 30000.
+    /// JSON <c>finalizationTimeoutMs</c>, variable <c>TALOSSTEP_FINALIZATION_TIMEOUT_MS</c>.
     /// </summary>
     public int FinalizationTimeoutMs {get;init;}=30000;
 

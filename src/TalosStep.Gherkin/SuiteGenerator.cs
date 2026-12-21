@@ -25,6 +25,7 @@ public static class SuiteGenerator
     /// <returns>C# source with one class for each file and one test method for each case.</returns>
     /// <exception cref="FormatException">A file is not a valid feature.</exception>
     /// <exception cref="InvalidDataException">No case was found, or a case ID, class name or method name is repeated.</exception>
+    /// <exception cref="DecoderFallbackException">A file has bytes that are not UTF-8.</exception>
     /// <example>
     /// Generate the tests of a folder.
     /// <code language="csharp">
