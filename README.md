@@ -4,19 +4,15 @@
 
 [![CI](https://img.shields.io/github/actions/workflow/status/MarlonReis/Talos/portable.yml?branch=main&label=CI&logo=github)](https://github.com/MarlonReis/Talos/actions/workflows/portable.yml)
 [![Release](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMarlonReis%2FTalos%2Fbadges%2Frelease.json)](https://github.com/MarlonReis/Talos/releases)
+[![NuGet](https://img.shields.io/nuget/vpre/TalosStep?label=nuget&logo=nuget)](https://www.nuget.org/packages/TalosStep)
 [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMarlonReis%2FTalos%2Fbadges%2Fcoverage.json)](https://github.com/MarlonReis/Talos/actions/workflows/coverage.yml)
 [![Mutation score of Core and Gherkin](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMarlonReis%2FTalos%2Fbadges%2Fmutation.json)](https://github.com/MarlonReis/Talos/actions/workflows/mutation.yml)
+[![Stryker dashboard](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2FMarlonReis%2FTalos%2Fmain)](https://dashboard.stryker-mutator.io/reports/github.com/MarlonReis/Talos/main)
 [![Vulnerabilities](https://github.com/MarlonReis/Talos/actions/workflows/vulnerabilities.yml/badge.svg?branch=main)](https://github.com/MarlonReis/Talos/actions/workflows/vulnerabilities.yml)
 [![CodeQL](https://github.com/MarlonReis/Talos/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/MarlonReis/Talos/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/MarlonReis/Talos?label=openssf%20scorecard)](https://scorecard.dev/viewer/?uri=github.com/MarlonReis/Talos)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![Portable library on Windows, Linux and macOS; desktop automation on Windows 10 build 19041 or later](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-0078D4)](#verify-modes)
-
-<!-- Add these badges back when they have something to show:
-     NuGet, after the first package is on NuGet.org:
-     [![NuGet](https://img.shields.io/nuget/vpre/TalosStep?label=nuget)](https://www.nuget.org/packages/TalosStep)
-     Stryker dashboard, after STRYKER_DASHBOARD_API_KEY is set and a complete Mutation run on main sends its report:
-     [![Stryker dashboard](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2FMarlonReis%2FTalos%2Fmain)](https://dashboard.stryker-mutator.io/reports/github.com/MarlonReis/Talos/main) -->
 
 **Every step verified.**
 
