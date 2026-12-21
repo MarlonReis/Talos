@@ -6,9 +6,14 @@ namespace TalosStep.Lifecycle;
 /// Starts a process and takes ownership of it. It never uses a shell, runs each file in its own folder, passes arguments one by one
 /// and tags the child with the attempt token so every process of an attempt can be correlated.
 /// </summary>
+/// <param name="interpreter">Runs <c>.sh</c> files, or null when scripts are not allowed.</param>
+/// <param name="sessionId">The Windows session of the attempt.</param>
 internal sealed class ProcessLauncher(ProcessCommand? interpreter, int sessionId)
 {
     /// <summary>Starts a setup command, a cleanup command or a dependency. It gets no window, and its output is read and thrown away.</summary>
+    /// <param name="command">The file to start.</param>
+    /// <param name="attemptId">The token of the attempt.</param>
+    /// <returns>The process, owned by the attempt.</returns>
     public OwnedProcess StartHelper(ProcessCommand command, string attemptId)
     {
         var owned = Start(command, attemptId, isHelper: true, capturesOutput: true);
@@ -19,9 +24,19 @@ internal sealed class ProcessLauncher(ProcessCommand? interpreter, int sessionId
     }
 
     /// <summary>Starts the application under test. Its output is redirected only when <paramref name="capture"/> is going to read it.</summary>
+    /// <param name="command">The file to start.</param>
+    /// <param name="attemptId">The token of the attempt.</param>
+    /// <param name="capture">Reads the output, or null to leave it alone.</param>
+    /// <returns>The process, owned by the attempt.</returns>
     public OwnedProcess StartApplication(ProcessCommand command, string attemptId, ConsoleCapture? capture) =>
         Start(command, attemptId, isHelper: false, capturesOutput: capture != null);
 
+    /// <summary>Starts a file in its own folder, without a shell and with the attempt token in its environment.</summary>
+    /// <param name="command">The file to start.</param>
+    /// <param name="attemptId">The value of <c>TALOSSTEP_ATTEMPT_ID</c> for the child.</param>
+    /// <param name="isHelper">True to start it without a console window.</param>
+    /// <param name="capturesOutput">True to redirect both outputs.</param>
+    /// <returns>The process with its identity.</returns>
     private OwnedProcess Start(ProcessCommand command, string attemptId, bool isHelper, bool capturesOutput)
     {
         var info = new ProcessStartInfo
@@ -47,6 +62,9 @@ internal sealed class ProcessLauncher(ProcessCommand? interpreter, int sessionId
         return new OwnedProcess(process, ProcessIdentity.Capture(process, sessionId));
     }
 
+    /// <summary>Reads a stream to its end and throws the bytes away. A stream that closes early is not an error.</summary>
+    /// <param name="stream">The stream to read.</param>
+    /// <returns>A task that ends with the stream.</returns>
     internal static async Task DrainAsync(Stream stream)
     {
         try { await stream.CopyToAsync(Stream.Null).ConfigureAwait(false); }

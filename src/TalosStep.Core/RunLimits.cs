@@ -3,6 +3,14 @@ namespace TalosStep.Core;
 /// <summary>
 /// The time limits of one attempt. An instance never changes, so two suites that start from the same defaults can never change each other's limits.
 /// </summary>
+/// <remarks><b>Tip:</b> Give the attempt more time than the sum of its slow steps. A step never gets more time than the attempt has left.</remarks>
+/// <example>
+/// Start from the defaults and change one limit.
+/// <code language="csharp">
+/// var limits = new RunLimits { Step = TimeSpan.FromSeconds(20) };
+/// string[] problems = limits.Problems();   // empty: every limit is valid
+/// </code>
+/// </example>
 public sealed record RunLimits
 {
     /// <summary>The longest pause allowed between two queries of the screen.</summary>
@@ -23,14 +31,27 @@ public sealed record RunLimits
     /// <summary>The pause between two queries. The default is 150 milliseconds and the longest allowed is 200.</summary>
     public TimeSpan Poll { get; init; } = TimeSpan.FromMilliseconds(150);
 
+    /// <summary>Tells whether a time is valid for <see cref="Open"/>, <see cref="Step"/> or <see cref="Attempt"/>.</summary>
+    /// <param name="value">The time to check.</param>
+    /// <returns>True when it is above zero and at most <see cref="LongestLimit"/>.</returns>
     public static bool IsLimit(TimeSpan value) => value > TimeSpan.Zero && value <= LongestLimit;
 
+    /// <summary>Tells whether a time is valid for <see cref="Poll"/>.</summary>
+    /// <param name="value">The time to check.</param>
+    /// <returns>True when it is above zero and at most <see cref="LongestPoll"/>.</returns>
     public static bool IsPoll(TimeSpan value) => value > TimeSpan.Zero && value <= LongestPoll;
 
     /// <summary>The shorter of two times. A wait or a step uses it so it never gets more time than what is left.</summary>
+    /// <param name="first">One time.</param>
+    /// <param name="second">The other time.</param>
+    /// <returns>The shorter one.</returns>
     internal static TimeSpan Shorter(TimeSpan first, TimeSpan second) => TimeSpan.FromTicks(Math.Min(first.Ticks, second.Ticks));
 
-    /// <summary>The names of every limit that is out of range, in a fixed order. An empty list means the limits are valid.</summary>
+    /// <summary>Lists the limits that are out of range.</summary>
+    /// <returns>
+    /// The names <c>open</c>, <c>step</c>, <c>attempt</c> and <c>poll</c> of the invalid limits, in that order. An empty array means
+    /// that every limit is valid.
+    /// </returns>
     public string[] Problems()
     {
         var problems = new List<string>();
