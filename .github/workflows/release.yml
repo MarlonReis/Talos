@@ -256,3 +256,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+
+  # The README reads the release badge from the badges branch. Until the first tag it says "unreleased" instead of "not found".
+  badge:
+    name: Release badge
+    needs: [validate, github-release]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/badge.yml
+    with:
+      file: release.json
+      label: release
+      message: v${{ needs.validate.outputs.version }}
+      color: ${{ contains(needs.validate.outputs.version, '-') && 'orange' || 'blue' }}

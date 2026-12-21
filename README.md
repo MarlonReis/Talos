@@ -3,7 +3,7 @@
 # TalosStep
 
 [![CI](https://github.com/MarlonReis/Talos/actions/workflows/portable.yml/badge.svg?branch=main)](https://github.com/MarlonReis/Talos/actions/workflows/portable.yml)
-[![Release](https://img.shields.io/github/v/release/MarlonReis/Talos?include_prereleases&sort=semver&label=release)](https://github.com/MarlonReis/Talos/releases)
+[![Release](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMarlonReis%2FTalos%2Fbadges%2Frelease.json)](https://github.com/MarlonReis/Talos/releases)
 [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMarlonReis%2FTalos%2Fbadges%2Fcoverage.json)](https://github.com/MarlonReis/Talos/actions/workflows/coverage.yml)
 [![Stryker dashboard](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2FMarlonReis%2FTalos%2Fmain)](https://dashboard.stryker-mutator.io/reports/github.com/MarlonReis/Talos/main)
 [![Mutation score of Core and Gherkin](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMarlonReis%2FTalos%2Fbadges%2Fmutation.json)](https://github.com/MarlonReis/Talos/actions/workflows/mutation.yml)
