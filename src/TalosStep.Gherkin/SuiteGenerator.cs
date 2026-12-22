@@ -9,11 +9,30 @@ namespace TalosStep.Gherkin;
 /// input are byte-identical. There is one test class per feature file and one test method per expanded case. Each method
 /// only names its file and case, and the base class decides how a case runs, so a case cannot run twice by accident.
 /// </summary>
+/// <remarks>
+/// <b>Tip:</b> Run it before the build, as the <c>TalosStep.Generator</c> tool does, and do not edit the output. The generated classes
+/// are partial, so your own members go in another file.
+/// </remarks>
 public static class SuiteGenerator
 {
+    /// <summary>Matches every character that a C# identifier cannot hold.</summary>
     private static readonly Regex _notIdentifier=new(@"[^\p{L}\p{Nd}_]",RegexOptions.CultureInvariant);
 
-    /// <summary>Returns the source text. Throws when a file is invalid, a case ID or a generated name repeats, or nothing was found.</summary>
+    /// <summary>Creates the source text of the test classes.</summary>
+    /// <param name="featureFiles">The feature files. Their order does not matter, because they are sorted by file name.</param>
+    /// <param name="suiteNamespace">The namespace of the generated classes.</param>
+    /// <param name="baseType">The base class of every generated class. It provides <c>Task RunCaseAsync(string file, string caseId)</c>.</param>
+    /// <returns>C# source with one class for each file and one test method for each case.</returns>
+    /// <exception cref="FormatException">A file is not a valid feature.</exception>
+    /// <exception cref="InvalidDataException">No case was found, or a case ID, class name or method name is repeated.</exception>
+    /// <exception cref="DecoderFallbackException">A file has bytes that are not UTF-8.</exception>
+    /// <example>
+    /// Generate the tests of a folder.
+    /// <code language="csharp">
+    /// string code = SuiteGenerator.Generate(Directory.GetFiles("Features", "*.feature"), "MyApp.Tests", "FeatureSuite");
+    /// bool changed = SuiteGenerator.WriteIfChanged("Generated/Features.g.cs", code);
+    /// </code>
+    /// </example>
     public static string Generate(IEnumerable<string> featureFiles,string suiteNamespace,string baseType)
     {
         var text=new StringBuilder();
@@ -49,6 +68,9 @@ public static class SuiteGenerator
     }
 
     /// <summary>Writes the file only when the text changed, so an unchanged feature set does not force a recompile.</summary>
+    /// <param name="path">The file to write. Its folder is created when it is missing.</param>
+    /// <param name="text">The new content, written as UTF-8 without a byte order mark.</param>
+    /// <returns>True when the file was written. False when it already had this text.</returns>
     public static bool WriteIfChanged(string path,string text)
     {
         if(File.Exists(path) && File.ReadAllText(path)==text) return false;
@@ -58,8 +80,12 @@ public static class SuiteGenerator
     }
 
     /// <summary>Keeps letters of any script, digits and underscores. Everything else becomes an underscore.</summary>
+    /// <param name="value">The text to convert, such as a file name or a case ID.</param>
+    /// <returns>Text that can be part of a C# identifier.</returns>
     private static string Identifier(string value) => _notIdentifier.Replace(value,"_");
 
     /// <summary>JSON escaping is a valid C# string literal and keeps the output ASCII.</summary>
+    /// <param name="value">The text to quote.</param>
+    /// <returns>The text with its quotation marks.</returns>
     private static string Literal(string value) => JsonSerializer.Serialize(value);
 }

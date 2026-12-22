@@ -3,7 +3,6 @@
     <TargetFramework>net10.0</TargetFramework>
     <IsPackable>true</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Description>TalosStep cross-platform application lifecycle management</Description>
   </PropertyGroup>
   <ItemGroup>

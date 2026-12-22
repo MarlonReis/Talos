@@ -5,6 +5,14 @@ namespace TalosStep.Lifecycle;
 /// </summary>
 internal static class LaunchValidator
 {
+    /// <summary>Checks the application, every command and the interpreter that a script needs.</summary>
+    /// <param name="target">The application.</param>
+    /// <param name="beforeLaunch">The setup steps. Steps without a command are skipped.</param>
+    /// <param name="afterExit">The commands after the exit.</param>
+    /// <param name="interpreter">The interpreter for scripts, or null.</param>
+    /// <exception cref="ArgumentException">A file type is not supported.</exception>
+    /// <exception cref="FileNotFoundException">A file does not exist.</exception>
+    /// <exception cref="InvalidOperationException">There is a script and no interpreter.</exception>
     public static void Validate(ProcessCommand target, IEnumerable<SetupStep> beforeLaunch, IEnumerable<ProcessCommand> afterExit, ProcessCommand? interpreter)
     {
         // The application must be an executable. Setup and cleanup may also be scripts, if the consumer named an interpreter.

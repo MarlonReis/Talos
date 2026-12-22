@@ -3,7 +3,6 @@
     <TargetFramework>net10.0</TargetFramework>
     <IsPackable>true</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Description>TalosStep application testing. Fluent scenarios, settings and evidence. Runs on Windows, Linux and macOS; desktop automation comes from a backend package such as TalosStep.Windows.</Description>
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>

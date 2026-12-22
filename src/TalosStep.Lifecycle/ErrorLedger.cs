@@ -7,11 +7,16 @@ namespace TalosStep.Lifecycle;
 /// </summary>
 internal sealed class ErrorLedger
 {
+    /// <summary>The cause, or null while nothing failed.</summary>
     private Exception? _primary;
+    /// <summary>The other failures, in order.</summary>
     private readonly List<Exception> _secondary = [];
 
+    /// <summary>True after the first call to <see cref="Record"/>.</summary>
     public bool HasPrimary => _primary != null;
 
+    /// <summary>Adds a failure. The first one becomes the cause.</summary>
+    /// <param name="failure">The failure to keep.</param>
     public void Record(Exception failure)
     {
         if (_primary is null) _primary = failure;
@@ -19,9 +24,11 @@ internal sealed class ErrorLedger
     }
 
     /// <summary>Adds an error that is never the cause, for example one raised by an event handler of the caller.</summary>
+    /// <param name="failure">The failure to keep.</param>
     public void AddSecondary(Exception failure) => _secondary.Add(failure);
 
     /// <summary>The error to report, with every later error in Data["SecondaryErrors"], or null when nothing failed.</summary>
+    /// <returns>The cause, or null.</returns>
     public Exception? Consolidate()
     {
         if (_primary == null && _secondary.Count > 0)

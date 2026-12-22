@@ -5,30 +5,52 @@ using UI = System.Windows.Automation.AutomationElement;
 namespace TalosStep;
 
 /// <summary>How a control is named: by its accessible name, or by its automation id when the selector starts with #.</summary>
-internal enum LocatorKind { Name, AutomationId }
+internal enum LocatorKind
+{
+    /// <summary>The exact accessible name.</summary>
+    Name,
+    /// <summary>The automation ID, written with <c>#</c> in a selector.</summary>
+    AutomationId,
+}
 
 /// <summary>
 /// A request to find one control. It never changes after it was built, so the same locator can be resolved again at every query and a control that
 /// was recreated in the meantime is found anew. It holds the accessible name or the automation id, the control types that are acceptable and the scopes
 /// (panels and dialogs) that must contain the control. Text is compared exactly, so an accent or a letter case that differs is a different name.
 /// </summary>
+/// <param name="Kind">Which property holds the text.</param>
+/// <param name="Value">The exact text, without <c>#</c>.</param>
+/// <param name="Types">The control types that are acceptable. Empty means any type.</param>
+/// <param name="Ancestors">The panels and dialogs that must contain the control, from the outside in.</param>
 internal sealed record Locator(LocatorKind Kind, string Value, ImmutableArray<ControlType> Types, ImmutableArray<Scope> Ancestors)
 {
+    /// <summary>Creates a locator from a selector.</summary>
+    /// <param name="selector"><c>#automationId</c> or the exact accessible name.</param>
+    /// <param name="types">The control types that are acceptable. Empty means any type.</param>
+    /// <param name="ancestors">The panels and dialogs that must contain the control.</param>
+    /// <returns>The locator.</returns>
     public static Locator For(string selector, ImmutableArray<ControlType> types = default, ImmutableArray<Scope> ancestors = default) =>
         new(selector.StartsWith('#') ? LocatorKind.AutomationId : LocatorKind.Name,
             selector.StartsWith('#') ? selector[1..] : selector,
             types.IsDefault ? [] : types, ancestors.IsDefault ? [] : ancestors);
 
     /// <summary>The locator for the target of a command, with the scopes of the command as its ancestors.</summary>
+    /// <param name="command">The command.</param>
+    /// <returns>The locator.</returns>
     public static Locator From(Command command) => For(command.Selector, ancestors: [.. command.Scopes]);
 
     /// <summary>
     /// Whether a control with this name and automation id is the one asked for. Windows may treat two spellings of the same text, for example a letter
     /// with an accent written as one character or as two, as equal. The framework does not. Text is compared character by character and letter case counts.
     /// </summary>
+    /// <param name="actualName">The accessible name of the control.</param>
+    /// <param name="actualId">The automation ID of the control.</param>
+    /// <returns>True when the text of this locator is exactly the same.</returns>
     public bool Accepts(string actualName, string actualId) =>
         string.Equals(Kind == LocatorKind.AutomationId ? actualId : actualName, Value, StringComparison.Ordinal);
 
+    /// <summary>Creates the UI Automation search for this locator. <see cref="Accepts"/> must still compare the text of each result.</summary>
+    /// <returns>The condition.</returns>
     public Condition ToCondition()
     {
         Condition match = Kind == LocatorKind.AutomationId
@@ -43,6 +65,9 @@ internal sealed record Locator(LocatorKind Kind, string Value, ImmutableArray<Co
 }
 
 /// <summary>Where a locator led: the control (or nothing yet), the window that input would go to, and whether a scope on the way is missing.</summary>
+/// <param name="Control">The control, or null when it was not found.</param>
+/// <param name="CaptureWindow">The window that input would go to.</param>
+/// <param name="ScopeMissing">True when a panel or dialog on the way was not found.</param>
 internal readonly record struct Resolution(UI? Control, nint CaptureWindow, bool ScopeMissing);
 
 /// <summary>
@@ -50,9 +75,15 @@ internal readonly record struct Resolution(UI? Control, nint CaptureWindow, bool
 /// controls that are off screen. Zero matches are not an error, because the control may simply not exist yet. More than one match is an error,
 /// because choosing one silently could act on the wrong control. It never sends input.
 /// </summary>
+/// <param name="pinnedProcess">Returns the process that the search is tied to, or null before a window was chosen.</param>
+/// <param name="allowed">Tells whether a process may be used.</param>
 internal sealed class ElementLocator(Func<int?> pinnedProcess, Func<int, bool> allowed)
 {
     // A control and the text label it exposes as a child are one logical target. Keep the outermost match.
+    /// <summary>Reduces the results to one control.</summary>
+    /// <param name="results">The controls that match.</param>
+    /// <returns>The control, or null when there is none.</returns>
+    /// <exception cref="InvalidOperationException">More than one separate control matches.</exception>
     internal static UI? One(IEnumerable<UI> results)
     {
         var found = results.ToList();
@@ -69,6 +100,10 @@ internal sealed class ElementLocator(Func<int?> pinnedProcess, Func<int, bool> a
         return matches[0];
     }
 
+    /// <summary>Tells whether a control is inside another one.</summary>
+    /// <param name="element">The inner control.</param>
+    /// <param name="ancestor">The outer control.</param>
+    /// <returns>True when it is inside.</returns>
     private static bool IsInside(UI element, UI ancestor)
     {
         var walker = TreeWalker.ControlViewWalker;
@@ -78,6 +113,10 @@ internal sealed class ElementLocator(Func<int?> pinnedProcess, Func<int, bool> a
     }
 
     /// <summary>A top-level window of the pinned process, or a dialog owned by the main window.</summary>
+    /// <param name="locator">The title or automation ID of the window.</param>
+    /// <param name="dialog">True to look for a dialog of the main window.</param>
+    /// <param name="mainWindow">The handle of the main window.</param>
+    /// <returns>The window, or null when there is none yet.</returns>
     public UI? Top(Locator locator, bool dialog, nint mainWindow)
     {
         var match = locator.ToCondition();
@@ -96,10 +135,16 @@ internal sealed class ElementLocator(Func<int?> pinnedProcess, Func<int, bool> a
     }
 
     /// <summary>A control below <paramref name="root"/> that belongs to the pinned process and is on screen.</summary>
+    /// <param name="root">The window or panel to search.</param>
+    /// <param name="locator">The control to find.</param>
+    /// <returns>The control, or null when there is none yet.</returns>
     public UI? Find(UI root, Locator locator) => One(root.FindAll(TreeScope.Descendants, locator.ToCondition())
         .Cast<UI>().Where(e => locator.Accepts(e.Current.Name, e.Current.AutomationId)).Where(e => WindowRules.IsUsable(e.Current.ProcessId, pinnedProcess(), () => e.Current.IsOffscreen)));
 
     /// <summary>Walks the scopes of the locator from the main window and then looks for the control. The result is looked up anew every time.</summary>
+    /// <param name="target">The control to find, with its scopes.</param>
+    /// <param name="mainWindow">The handle of the main window.</param>
+    /// <returns>Where the search led.</returns>
     public Resolution Resolve(Locator target, nint mainWindow)
     {
         UI current = UI.FromHandle(mainWindow);

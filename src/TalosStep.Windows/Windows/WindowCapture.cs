@@ -9,6 +9,7 @@ namespace TalosStep;
 /// <summary>Writes a frame as a PNG file in memory. This is the only place that touches GDI+ for encoding.</summary>
 internal sealed class PngImageEncoder : IImageEncoder
 {
+    /// <inheritdoc/>
     public byte[] Encode(Frame frame)
     {
         using var image=new Bitmap(frame.Width,frame.Height,PixelFormat.Format32bppArgb);
@@ -22,10 +23,17 @@ internal sealed class PngImageEncoder : IImageEncoder
 }
 
 /// <summary>Reads the pixels of one window handle with PrintWindow. The desktop is never captured, only this window.</summary>
+/// <param name="window">The window handle.</param>
 internal sealed class PrintWindowSource(nint window) : IFrameSource
 {
+    /// <summary>Asks a window to draw itself. Flag 2 includes content that the graphics card composes.</summary>
+    /// <param name="hwnd">The window handle.</param>
+    /// <param name="hdc">The drawing context that receives the picture.</param>
+    /// <param name="flags">How to draw.</param>
+    /// <returns>True when it worked.</returns>
     [DllImport("user32.dll")] private static extern bool PrintWindow(nint hwnd,nint hdc,uint flags);
 
+    /// <inheritdoc/>
     public Frame Grab(Size size)
     {
         using var image=new Bitmap(size.Width,size.Height,PixelFormat.Format24bppRgb);
@@ -60,8 +68,12 @@ internal sealed class PrintWindowSource(nint window) : IFrameSource
 /// that it is visible, restored and of a supported size, and it finds the controls whose automation IDs were declared protected plus every control
 /// that looks like it can hold a secret.
 /// </summary>
+/// <param name="window">The window handle.</param>
+/// <param name="pid">The process that must own the window.</param>
+/// <param name="declared">The automation IDs that the suite protects.</param>
 internal sealed class UiaWindowTarget(nint window,int pid,string[] declared) : IWindowTarget
 {
+    /// <inheritdoc/>
     public WindowSnapshot Measure()
     {
         CaptureRules.Bounds r=default;
@@ -96,8 +108,18 @@ internal sealed class UiaWindowTarget(nint window,int pid,string[] declared) : I
 /// <summary>The Windows composition of a protected capture: a per-monitor DPI context around a grabber built from the three Windows parts.</summary>
 internal static class WindowCapture
 {
+    /// <summary>Changes how this thread sees DPI. The value -4 means per monitor, version 2.</summary>
+    /// <param name="value">The new context.</param>
+    /// <returns>The earlier context, or zero when it failed.</returns>
     [DllImport("user32.dll")] private static extern nint SetThreadDpiAwarenessContext(nint value);
 
+    /// <summary>Takes one protected picture of a window.</summary>
+    /// <param name="window">The window handle.</param>
+    /// <param name="pid">The process that must own the window.</param>
+    /// <param name="declared">The automation IDs that the suite protects.</param>
+    /// <param name="masker">Hides the protected parts.</param>
+    /// <returns>The masked frame.</returns>
+    /// <exception cref="InfrastructureException">The window must not or could not be captured.</exception>
     internal static Frame Grab(nint window,int pid,string[] declared,IFrameMasker masker)
     {
         var previous=SetThreadDpiAwarenessContext(-4);

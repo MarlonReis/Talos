@@ -6,16 +6,38 @@ namespace TalosStep;
 /// Runs one plan on the desktop. This type only orders the work: it launches through the lifecycle, drives the window and asks the evidence parts
 /// to capture, mask, encode, keep and publish. Each of those parts has its own type and its own tests.
 /// </summary>
+/// <param name="settings">The checked settings of the suite.</param>
+/// <param name="arguments">The command-line arguments of the application.</param>
+/// <param name="attach">True to use a window that is already open.</param>
+/// <param name="lifecycle">What runs around the application.</param>
+/// <param name="masks">The automation IDs of the controls to hide.</param>
+/// <param name="clock">The source of time.</param>
+/// <param name="wait">Chooses the pause between two queries, or null for the default.</param>
+/// <remarks>
+/// <para>The order of one attempt:</para>
+/// <code language="text">
+/// validate --> reserve desktop --> create folder --> lifecycle: open window --> preflight capture --> steps
+///                                                                                                      |
+/// manifest.json &lt;-- keep or drop evidence &lt;-- close application &lt;-- last picture and video &lt;-----------+
+/// </code>
+/// </remarks>
 internal sealed class WindowsExecutor(Settings settings,string[] arguments,bool attach,
     ApplicationLifecycle lifecycle,string[] masks,TimeProvider clock,IWaitStrategy? wait=null) : IPlanExecutor
 {
+    /// <summary>Creates the video.</summary>
     internal IFrameEncoder Encoder {get;init;}=new FrameEncoder();
+    /// <summary>Checks the video.</summary>
     internal IVideoVerifier Verifier {get;init;}=new VideoVerifier();
+    /// <summary>Creates the image files.</summary>
     internal IImageEncoder Images {get;init;}=new PngImageEncoder();
+    /// <summary>Hides the protected parts of a frame.</summary>
     internal IFrameMasker Masker {get;init;}=new BlackoutMasker();
+    /// <summary>Reads and writes the disk.</summary>
     internal IEvidenceFiles Files {get;init;}=new PhysicalEvidenceFiles();
+    /// <summary>Tells whether this process can still drive a window.</summary>
     internal WorkerHealth Health {get;init;}=WorkerHealth.Shared;
 
+    /// <inheritdoc/>
     public async Task<RunResult> ExecuteAsync(AttemptId attempt,IReadOnlyList<Command> commands,CancellationToken token)
     {
         List<StepEvent> steps=[];
