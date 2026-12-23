@@ -22,7 +22,7 @@ TalosStep is a C# framework for end-to-end tests of Windows applications. A test
 
 ## Visual Studio extension
 
-The folder [`ide/`](ide/README.md) has an extension for Visual Studio 2022 and 2026: a Gherkin editor, a case explorer, the live run, the evidence of a failure, a screen inspector and a test recorder. It is a preview that is not published yet.
+The repository [TalosPluginVisualStudio](https://github.com/MarlonReis/TalosPluginVisualStudio) has an extension for Visual Studio 2022 and 2026: a Gherkin editor, a case explorer, the live run, the evidence of a failure, a screen inspector and a test recorder. It is a preview that is not published yet.
 
 <a id="overview"></a>
 
