@@ -5,5 +5,5 @@ internal sealed class WindowsBackend : IDesktopBackend
 {
     /// <inheritdoc/>
     public IPlanExecutor Create(DesktopRequest request)=>new WindowsExecutor(request.Settings,request.Arguments,request.Attach,request.Lifecycle,
-        request.Masks,request.Clock,request.Wait);
+        request.Masks,request.Clock,request.Wait) {Observer=request.Observer};
 }

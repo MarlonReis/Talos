@@ -7,6 +7,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TalosStep.Core;
 using TalosStep.Lifecycle;
 using TalosStep.Tests;
+using TalosStep.MSTest;
 
 namespace TalosStep.Integration;
 

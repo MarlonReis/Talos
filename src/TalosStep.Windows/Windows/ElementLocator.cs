@@ -86,8 +86,7 @@ internal sealed class ElementLocator(Func<int?> pinnedProcess, Func<int, bool> a
     /// <exception cref="InvalidOperationException">More than one separate control matches.</exception>
     internal static UI? One(IEnumerable<UI> results)
     {
-        var found = results.ToList();
-        var matches = found.Where(item => !found.Any(other => !ReferenceEquals(other, item) && IsInside(item, other))).ToList();
+        var matches = Outermost(results);
         if (matches.Count == 0) return null;
         if (matches.Count > 1)
         {
@@ -98,6 +97,15 @@ internal sealed class ElementLocator(Func<int?> pinnedProcess, Func<int, bool> a
             throw ambiguity;
         }
         return matches[0];
+    }
+
+    /// <summary>Drops every match that is inside another match.</summary>
+    /// <param name="results">The controls that match.</param>
+    /// <returns>The separate controls.</returns>
+    internal static List<UI> Outermost(IEnumerable<UI> results)
+    {
+        var found = results.ToList();
+        return found.Where(item => !found.Any(other => !ReferenceEquals(other, item) && IsInside(item, other))).ToList();
     }
 
     /// <summary>Tells whether a control is inside another one.</summary>
@@ -138,8 +146,14 @@ internal sealed class ElementLocator(Func<int?> pinnedProcess, Func<int, bool> a
     /// <param name="root">The window or panel to search.</param>
     /// <param name="locator">The control to find.</param>
     /// <returns>The control, or null when there is none yet.</returns>
-    public UI? Find(UI root, Locator locator) => One(root.FindAll(TreeScope.Descendants, locator.ToCondition())
-        .Cast<UI>().Where(e => locator.Accepts(e.Current.Name, e.Current.AutomationId)).Where(e => WindowRules.IsUsable(e.Current.ProcessId, pinnedProcess(), () => e.Current.IsOffscreen)));
+    public UI? Find(UI root, Locator locator) => One(Matches(root, locator));
+
+    /// <summary>Every control below <paramref name="root"/> that <see cref="Find"/> considers.</summary>
+    /// <param name="root">The window or panel to search.</param>
+    /// <param name="locator">The controls to find.</param>
+    /// <returns>The controls, with the nested ones.</returns>
+    internal IEnumerable<UI> Matches(UI root, Locator locator) => root.FindAll(TreeScope.Descendants, locator.ToCondition())
+        .Cast<UI>().Where(e => locator.Accepts(e.Current.Name, e.Current.AutomationId)).Where(e => WindowRules.IsUsable(e.Current.ProcessId, pinnedProcess(), () => e.Current.IsOffscreen));
 
     /// <summary>Walks the scopes of the locator from the main window and then looks for the control. The result is looked up anew every time.</summary>
     /// <param name="target">The control to find, with its scopes.</param>

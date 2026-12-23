@@ -297,9 +297,13 @@ public sealed class SuiteBuilder
         if(_executor!=null && _sessions!=null) throw new InvalidOperationException("Choose either an executor or sessions, not both.");
         _settings.Validate(attach,_executor!=null || _sessions!=null);
         if(attach && _lifecycle!=null) throw new ArgumentException("An attached process cannot own a launch plan.");
-        return new(_settings,_executor??(_sessions!=null ? new PlanRunner(_sessions,_settings.ToLimits(),_time,_wait) : DesktopBackends.Resolve().Create(new(_settings,_args.ToArray(),attach,
-            _lifecycle??ApplicationLifecycle.Configure().Timeouts(TimeSpan.FromMilliseconds(_settings.AttemptTimeoutMs),
-                TimeSpan.FromSeconds(30),TimeSpan.FromSeconds(15)).Build(),_masks.ToArray(),_time,_wait))));
+        if(_executor!=null) return new(_settings,_executor);
+        var observer=EventSender.From(Environment.GetEnvironmentVariable(EventSender.Variable),[.._masks]);
+        if(_sessions!=null) return new(_settings,new PlanRunner(_sessions,_settings.ToLimits(),_time,_wait) {Observer=observer});
+        var lifecycle=_lifecycle??ApplicationLifecycle.Configure().Timeouts(TimeSpan.FromMilliseconds(_settings.AttemptTimeoutMs),
+            TimeSpan.FromSeconds(30),TimeSpan.FromSeconds(15)).Build();
+        return new(_settings,DesktopBackends.Resolve().Create(
+            new(_settings,_args.ToArray(),attach,lifecycle,_masks.ToArray(),_time,_wait) {Observer=observer}));
     }
 }
 

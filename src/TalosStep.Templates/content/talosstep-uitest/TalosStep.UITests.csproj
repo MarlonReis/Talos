@@ -1,0 +1,24 @@
+<Project Sdk="MSTest.Sdk/4.5.3">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <RootNamespace>PROJECT_NAMESPACE</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
+    <EnableMicrosoftTestingExtensionsTrxReport>true</EnableMicrosoftTestingExtensionsTrxReport>
+    <!-- Every feature file becomes a test class that derives from this one. -->
+    <TalosStepSuiteBaseType>PROJECT_NAMESPACE.DesktopSuite</TalosStepSuiteBaseType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TalosStep.Windows" Version="TALOSSTEP_VERSION" />
+    <PackageReference Include="TalosStep.MSTest" Version="TALOSSTEP_VERSION" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="talosstep.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

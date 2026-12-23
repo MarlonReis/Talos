@@ -11,7 +11,11 @@ namespace TalosStep;
 /// <param name="Clock">The source of time.</param>
 /// <param name="Wait">Chooses the pause between two queries, or null for the default.</param>
 internal sealed record DesktopRequest(Settings Settings,string[] Arguments,bool Attach,ApplicationLifecycle Lifecycle,string[] Masks,
-    TimeProvider Clock,IWaitStrategy? Wait);
+    TimeProvider Clock,IWaitStrategy? Wait)
+{
+    /// <summary>Follows each attempt while it runs, or null.</summary>
+    public IRunObserver? Observer {get;init;}
+}
 
 /// <summary>Drives real applications on one operating system. TalosStep.Windows provides the backend for Windows.</summary>
 /// <remarks><b>Tip:</b> A backend for another system is a new package with its own implementation. The fluent API does not change.</remarks>

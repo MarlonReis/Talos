@@ -7,7 +7,7 @@ namespace TalosStep.Mutation;
 internal sealed record MutationScope(string Name, string[] Modules, string Suite, bool NeedsIsolatedDesktop)
 {
     /// <summary>Modules that target plain .NET and are fully tested by the portable suite.</summary>
-    public static readonly string[] PortableModules = ["TalosStep.Core", "TalosStep.Gherkin"];
+    public static readonly string[] PortableModules = ["TalosStep.Core", "TalosStep.Gherkin", "TalosStep.MSTest"];
 
     public static MutationScope Portable { get; } = new("portable", PortableModules, "core", NeedsIsolatedDesktop: false);
 

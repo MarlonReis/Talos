@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <PackageType>Template</PackageType>
+    <Description>Project template for TalosStep: an MSTest project that tests a Windows application with feature files. Short name: talosstep-uitest.</Description>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <IncludeSymbols>false</IncludeSymbols>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- The package has content and no assembly. NU5128 asks for one. -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);AddTemplatesToPackage</TargetsForTfmSpecificContentInPackage>
+    <_ProjectTemplate>content/talosstep-uitest/TalosStep.UITests.csproj</_ProjectTemplate>
+  </PropertyGroup>
+  <!-- The created project pins the version that was packed together with this template. -->
+  <Target Name="AddTemplatesToPackage">
+    <PropertyGroup>
+      <_PinnedProject>$(IntermediateOutputPath)TalosStep.UITests.csproj</_PinnedProject>
+      <_PinnedText>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/$(_ProjectTemplate)').Replace('TALOSSTEP_VERSION', '$(PackageVersion)'))</_PinnedText>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_PinnedProject)" Lines="$([MSBuild]::Escape($(_PinnedText)))" Overwrite="true" />
+    <ItemGroup>
+      <_TemplateFile Include="content/**/*" Exclude="$(_ProjectTemplate)" />
+      <TfmSpecificPackageFile Include="@(_TemplateFile)">
+        <PackagePath>content/%(RecursiveDir)%(Filename)%(Extension)</PackagePath>
+      </TfmSpecificPackageFile>
+      <TfmSpecificPackageFile Include="$(_PinnedProject)">
+        <PackagePath>$(_ProjectTemplate)</PackagePath>
+      </TfmSpecificPackageFile>
+    </ItemGroup>
+  </Target>
+</Project>

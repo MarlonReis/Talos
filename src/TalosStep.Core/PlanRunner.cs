@@ -39,6 +39,7 @@ public interface IUiSessionFactory
 ///     |            |                               ^
 ///     +-- failure -+-- the other steps are skipped-+   (a session that never opened is not disposed)
 /// </code>
+/// <para>Set <see cref="Observer"/> to follow the steps while they run. It cannot change the attempt.</para>
 /// <para>It writes no evidence, so <see cref="RunResult.Manifest"/> is always null.</para>
 /// <para>
 /// <b>Tip:</b> Most tests do not create it. Pass the sessions to <c>SuiteBuilder.WithSessions</c> and the suite creates the runner with
@@ -76,9 +77,14 @@ public sealed class PlanRunner : IPlanExecutor
         _engine = new PollingEngine(clock, limits.Poll, wait);
     }
 
+    /// <summary>Receives each step when it starts and when it ends, or null.</summary>
+    public IRunObserver? Observer { get; init; }
+
     /// <inheritdoc/>
     public async Task<RunResult> ExecuteAsync(AttemptId attempt, IReadOnlyList<Command> commands, CancellationToken token)
     {
+        var notifier = RunNotifier.For(Observer, attempt, _clock);
+        notifier?.AttemptStarted();
         var steps = new List<StepEvent>();
         var warnings = new List<string>();
         Exception? error = null;
@@ -99,7 +105,7 @@ public sealed class PlanRunner : IPlanExecutor
             foreach (var command in commands)
             {
                 linked.Token.ThrowIfCancellationRequested();
-                await RunStepAsync(session, command, started, steps, linked.Token).ConfigureAwait(false);
+                await RunStepAsync(session, command, started, steps, notifier, linked.Token).ConfigureAwait(false);
             }
         }
         catch (Exception failure)
@@ -120,7 +126,9 @@ public sealed class PlanRunner : IPlanExecutor
         // The attempt limit cancels the same token the caller can cancel. Only the caller's token means the caller cancelled.
         if (error is OperationCanceledException && !token.IsCancellationRequested)
             error = new TimeoutException("Attempt deadline exceeded.", error);
-        return new RunResult(attempt, OutcomeMap.From(error), steps, null, error, warnings);
+        var result = new RunResult(attempt, OutcomeMap.From(error), steps, null, error, warnings);
+        notifier?.AttemptFinished(result);
+        return result;
     }
 
     /// <summary>Opens the session within the opening limit.</summary>
@@ -147,10 +155,12 @@ public sealed class PlanRunner : IPlanExecutor
     /// <param name="command">The step to run.</param>
     /// <param name="attemptStart">The timestamp at which the attempt started.</param>
     /// <param name="steps">Receives the event of the step.</param>
+    /// <param name="notifier">Tells the observer when the step starts and ends, or null.</param>
     /// <param name="token">The token of the attempt.</param>
     /// <returns>A task that ends when the step is complete.</returns>
     /// <exception cref="TimeoutException">The attempt or the step has no time left.</exception>
-    private async Task RunStepAsync(IUiSession session, Command command, long attemptStart, List<StepEvent> steps, CancellationToken token)
+    private async Task RunStepAsync(IUiSession session, Command command, long attemptStart, List<StepEvent> steps, RunNotifier? notifier,
+        CancellationToken token)
     {
         // A step never gets more time than the attempt has left.
         var remaining = _limits.Attempt - _clock.GetElapsedTime(attemptStart);
@@ -159,6 +169,10 @@ public sealed class PlanRunner : IPlanExecutor
         long start = _clock.GetTimestamp();
         var utc = _clock.GetUtcNow();
         string state = "Passed";
+        StepEvent Event(double duration, string value) =>
+            new(steps.Count + 1, utc, command.Operation, command.Selector, command.Origin, duration, value);
+        // Only the time limit of the attempt applies to a callback of the test.
+        notifier?.StepStarted(Event(0, "Started"), command.Fixture == null ? budget : null);
         try
         {
             if (command.Fixture != null) await command.Fixture(token).ConfigureAwait(false);
@@ -171,8 +185,9 @@ public sealed class PlanRunner : IPlanExecutor
         }
         finally
         {
-            steps.Add(new StepEvent(steps.Count + 1, utc, command.Operation, command.Selector, command.Origin,
-                _clock.GetElapsedTime(start).TotalMilliseconds, state));
+            var done = Event(_clock.GetElapsedTime(start).TotalMilliseconds, state);
+            steps.Add(done);
+            notifier?.StepFinished(done);
         }
     }
 }

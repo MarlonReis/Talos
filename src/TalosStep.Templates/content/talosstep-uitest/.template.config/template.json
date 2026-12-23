@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "TalosStep",
+  "classifications": [ "Test", "Desktop", "Gherkin" ],
+  "identity": "TalosStep.UITest.CSharp",
+  "groupIdentity": "TalosStep.UITest",
+  "name": "TalosStep UI Test Project",
+  "description": "An MSTest project that tests a Windows application with TalosStep and feature files.",
+  "shortName": "talosstep-uitest",
+  "sourceName": "TalosStep.UITests",
+  "defaultName": "UITests",
+  "preferNameDirectory": true,
+  "tags": { "language": "C#", "type": "project" },
+  "symbols": {
+    "application": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "C:\\Path\\To\\YourApplication.exe",
+      "displayName": "Application",
+      "description": "The absolute path of the .exe file to test."
+    },
+    "windowTitle": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "Your application",
+      "displayName": "Window title",
+      "description": "The exact title of the main window."
+    },
+    "screenshotOnFailure": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "displayName": "Screenshot on failure",
+      "description": "Keeps a picture of the window when a case fails."
+    },
+    "videoOnFailure": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "displayName": "Video on failure",
+      "description": "Keeps a video of the window when a case fails."
+    },
+    "sampleFeature": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "displayName": "Sample feature",
+      "description": "Adds a feature file with two scenarios."
+    },
+    "lifecycle": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "displayName": "Lifecycle",
+      "description": "Adds a place for commands that run before the application starts and after it exits."
+    },
+    "applicationJson": { "type": "derived", "valueSource": "application", "valueTransform": "json", "replaces": "\"APPLICATION_PATH\"" },
+    "windowTitleJson": { "type": "derived", "valueSource": "windowTitle", "valueTransform": "json", "replaces": "\"WINDOW_TITLE\"" },
+    "projectNamespace": { "type": "derived", "valueSource": "name", "valueTransform": "safe_namespace", "replaces": "PROJECT_NAMESPACE" }
+  },
+  "forms": { "json": { "identifier": "jsonEncode" } },
+  "sources": [
+    {
+      "modifiers": [
+        { "condition": "(!sampleFeature)", "exclude": [ "Features/**" ] },
+        { "condition": "(!lifecycle)", "exclude": [ "ApplicationSetup.cs" ] }
+      ]
+    }
+  ],
+  "primaryOutputs": [
+    { "path": "TalosStep.UITests.csproj" },
+    { "condition": "(sampleFeature)", "path": "Features/MainWindow.feature" }
+  ],
+  "postActions": []
+}

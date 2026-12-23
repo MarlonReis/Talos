@@ -18,7 +18,11 @@
 
 TalosStep is a C# framework for end-to-end tests of Windows applications. A test opens a WPF, WinForms or console program, acts on it like a user, checks the result and keeps masked screenshots and video when something goes wrong. When you need more, the same test can prepare the environment before the application starts and clean it up afterward, read its steps from an English Gherkin file and run under quality gates in CI.
 
-> **Status: 0.1.0, source preview.** The repository builds 14 projects, five of which are libraries you can pack locally. Every project builds on Windows, Linux and macOS; the desktop backend drives applications only on Windows. No public NuGet package exists and no release has been approved. The last measured revision passed 641 portable and 466 Windows tests with complete line, method, block and branch coverage on one Windows host. This checkout adds mutation tests, so the [test inventory](docs/test-inventory.json) now expects 671 portable and 515 Windows results. The portable suite passed on macOS. The current revision has not yet been run on Windows. See the [validation record](docs/validation.md) and the [acceptance matrix](docs/acceptance.md).
+> **Status: 0.1.0, source preview.** The repository builds 16 projects. Six are libraries and one is a project template, and you can pack all seven locally. Every project builds on Windows, Linux and macOS; the desktop backend drives applications only on Windows. No public NuGet package exists and no release has been approved. The last measured revision passed 641 portable and 466 Windows tests with complete line, method, block and branch coverage on one Windows host. This checkout adds mutation tests, so the [test inventory](docs/test-inventory.json) now expects 731 portable and 516 Windows results. The portable suite passed on macOS. The current revision has not yet been run on Windows. See the [validation record](docs/validation.md) and the [acceptance matrix](docs/acceptance.md).
+
+## Visual Studio extension
+
+The folder [`ide/`](ide/README.md) has an extension for Visual Studio 2022 and 2026: a Gherkin editor, a case explorer, the live run, the evidence of a failure, a screen inspector and a test recorder. It is a preview that is not published yet.
 
 <a id="overview"></a>
 
@@ -934,7 +938,7 @@ The generator writes this for row `XML-003`:
 
 ```text
 [TestClass]
-public sealed partial class XmlValidationFeatureTests : FeatureSuite
+public sealed partial class XmlValidationFeatureTests : global::TalosStep.MSTest.FeatureSuite
 {
     [TestMethod]
     [Description("XML-003 - Reject an unexpected root")]
@@ -946,7 +950,7 @@ public sealed partial class XmlValidationFeatureTests : FeatureSuite
 }
 ```
 
-The output depends only on the files. The same case ID in two files, or two names that map to the same method or class, stop the generator. A hand-written part of each class overrides `RunCaseAsync`, so `XmlValidationFeatureTests`, `ApplicationLifecycleFeatureTests` and `ScopedControlsFeatureTests` have separate step definitions. A repository test fails if any other test method carries a case ID.
+The `TalosStep.MSTest` package runs the generator before the compiler, and only when a feature file changed. [Its page](docs/nuget/TalosStep.MSTest.md) lists the build properties and the error codes. The output depends only on the files. The same case ID in two files, or two names that map to the same method or class, stop the generator. A hand-written part of each class overrides `RunCaseAsync`, so `XmlValidationFeatureTests`, `ApplicationLifecycleFeatureTests` and `ScopedControlsFeatureTests` have separate step definitions. A repository test fails if any other test method carries a case ID.
 
 #### Pipeline stages
 
@@ -1026,7 +1030,7 @@ if ($verificationExitCode -ne 0) { throw 'Inspect the run reports under artifact
 
 ### Step 5: publish a version to NuGet.org
 
-[release.yml](.github/workflows/release.yml) publishes the five libraries when you push a tag. NuGet.org trusts that workflow file, so no API key is stored.
+[release.yml](.github/workflows/release.yml) publishes the six libraries and the project template when you push a tag. NuGet.org trusts that workflow file, so no API key is stored.
 
 Set it up once:
 
@@ -1058,6 +1062,7 @@ The run stops if the tag is not a version such as `v1.2.3` or `v1.2.3-preview.1`
 | `test [category]` | The portable suite, the Windows suite and the lifecycle checks. With a category, only the matching Windows tests run | The Windows suite, the lifecycle checks and a category do. Elsewhere only the portable suite runs |
 | `quality` | `test` plus filtered discovery, an empty-selection check, the branch probes and the coverage gate | The full gate does. Elsewhere the gate covers the portable modules only |
 | `pack` | Local packages and a clean consumer. Does not authorize publishing | Yes |
+| `templates` | Local packages and one project for each combination of the template options, all compiled without warnings. On Windows it also lists their cases | No |
 | `mutation [portable] [count]` | A mutation campaign. The default full scope needs `TALOSSTEP_ISOLATED_AGENT=1` | The full scope does. The portable scope runs on any system |
 | `all` | Everything above, on an isolated host. Set `TALOSSTEP_BASH` to include script checks | Yes |
 | `release` | `all` plus the release gates. Needs `TALOSSTEP_REVIEWED_REVISION` | Yes |
@@ -1166,7 +1171,7 @@ dotnet run --project tools/TalosStep.Mutation -c Release -- demo artifacts/bound
 Run a campaign after `dotnet build TalosStep.slnx -c Release --no-restore`, in a fresh folder each time:
 
 ```powershell
-# Portable modules only (TalosStep.Core and TalosStep.Gherkin). Runs the portable suite and needs no desktop.
+# Portable modules only (TalosStep.Core, TalosStep.Gherkin and TalosStep.MSTest). Runs the portable suite and needs no desktop.
 dotnet run --project tools/TalosStep.Build -c Release -- mutation portable
 
 # Every module. Runs the desktop suite too, so use an isolated, disposable Windows agent only.
@@ -1466,6 +1471,8 @@ The exact public surface, with parameter names, is [docs/fluent-api.txt](docs/fl
 | `TalosStep.Lifecycle` | `net10.0` | Owns processes: setup, readiness, launch, shutdown and cleanup |
 | `TalosStep` | `net10.0` | Composition root: the fluent `Talos` entry point, settings and evidence. Finds the desktop backend of the system |
 | `TalosStep.Windows` | `net10.0-windows10.0.19041.0` | The Windows desktop backend: the UI Automation driver, window capture and the MP4 recorder |
+| `TalosStep.MSTest` | `net10.0` | Creates the MSTest cases of feature files at build time and attaches evidence. The only package that depends on `MSTest.TestFramework` |
+| `TalosStep.Templates` | template | The `dotnet new talosstep-uitest` project. It has no assembly |
 
 ```mermaid
 flowchart LR
@@ -1473,6 +1480,8 @@ flowchart LR
   A --> B["TalosStep.Core"]
   A --> C["TalosStep.Gherkin"]
   A --> D["TalosStep.Lifecycle"]
+  M["TalosStep.MSTest<br/>MSTest cases and evidence"] --> B
+  M --> C
 ```
 
 `TalosStep` never references a backend. On Windows it finds `TalosStep.WindowsBackend` in the `TalosStep.Windows` assembly by name; on other systems, or without that package, `Build()` explains how to run plans through `WithSessions` or `WithExecutor` instead.
@@ -1483,7 +1492,7 @@ flowchart LR
 
 | Folder | Contents |
 |---|---|
-| `src/` | The five libraries |
+| `src/` | The six libraries and the project template |
 | `examples/` | `TalosStep.PayrollDemo` (WPF test target), `TalosStep.Consumer` (end-to-end sample) and optional shell scripts |
 | `support/` | Business feature files compiled into MSTest cases |
 | `tests/` | Portable tests, Windows tests and the `TalosStep.Lifecycle.Checks` executable |
@@ -1523,7 +1532,7 @@ flowchart LR
 
 - The last measured revision was built and tested on one shared Windows workstation. The current revision has not been run on Windows yet.
 - The desktop suite runs only on Windows. The Portable workflow builds every project and runs the portable suite on Ubuntu and macOS.
-- Off Windows, the coverage gate covers `TalosStep.Core` and `TalosStep.Gherkin` only. `TalosStep` and `TalosStep.Lifecycle` are still measured by the Windows suite.
+- Off Windows, the coverage gate covers `TalosStep.Core`, `TalosStep.Gherkin` and `TalosStep.MSTest` only. `TalosStep` and `TalosStep.Lifecycle` are still measured by the Windows suite.
 - The official mutation campaign has not run over the framework, so there is no mutation score. See the macOS check in the [validation record](docs/validation.md).
 - UI tests drive the real desktop. Input from another program or person can corrupt a run. Use a dedicated session.
 - Native providers can hang or reject PrintWindow, and no separate provider-host process is included, so a stalled provider can require restarting the agent.

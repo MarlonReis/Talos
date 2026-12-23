@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>TalosStep for MSTest. Turns feature files into test cases at build time and attaches evidence to the results.</Description>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);AddGeneratorToPackage</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The only external dependency of a TalosStep package. The version is the one of MSTest.Sdk in the test projects. -->
+    <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+    <ProjectReference Include="../../src/TalosStep.Core/TalosStep.Core.csproj" />
+    <ProjectReference Include="../../src/TalosStep.Gherkin/TalosStep.Gherkin.csproj" />
+    <!-- Built first and shipped in the tools folder. It is never a reference of the test project. -->
+    <ProjectReference Include="../../tools/TalosStep.Generator/TalosStep.Generator.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <None Include="buildTransitive/TalosStep.MSTest.targets" Pack="true" PackagePath="buildTransitive/" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="TalosStep.Core.Tests" />
+    <InternalsVisibleTo Include="TalosStep.Windows.Tests" />
+  </ItemGroup>
+  <Target Name="AddGeneratorToPackage">
+    <PropertyGroup>
+      <_GeneratorOutput>$(RootDir)tools/TalosStep.Generator/bin/$(Configuration)/net10.0/</_GeneratorOutput>
+    </PropertyGroup>
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(_GeneratorOutput)TalosStep.Generator.dll;$(_GeneratorOutput)TalosStep.Generator.runtimeconfig.json;$(_GeneratorOutput)TalosStep.Generator.deps.json;$(_GeneratorOutput)TalosStep.Gherkin.dll">
+        <PackagePath>tools/net10.0/</PackagePath>
+      </TfmSpecificPackageFile>
+    </ItemGroup>
+  </Target>
+</Project>

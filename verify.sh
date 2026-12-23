@@ -5,8 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mode="${1:-test}"
 case "$mode" in
-  test|quality|pack|all|release) ;;
-  *) echo "Usage: ./verify.sh [test|quality|pack|all|release]"; exit 2 ;;
+  test|quality|pack|templates|all|release) ;;
+  *) echo "Usage: ./verify.sh [test|quality|pack|templates|all|release]"; exit 2 ;;
 esac
 if ! command -v dotnet >/dev/null 2>&1; then
   echo "Install the Microsoft .NET 10 SDK and open a new terminal."

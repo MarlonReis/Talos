@@ -43,6 +43,8 @@ internal sealed class OwnedProcess(Process process, ProcessIdentity identity) : 
     public Process Process { get; } = process;
     /// <summary>The identity read right after the start.</summary>
     public ProcessIdentity Identity { get; } = identity;
+    /// <summary>The file of the command. For a script it is the script and not the interpreter.</summary>
+    public string? FilePath { get; init; }
     /// <summary>True while the process is still the one that this attempt started.</summary>
     public bool IsOwned => Identity.Matches(Process);
     /// <summary>Releases the handle. It does not end the process.</summary>

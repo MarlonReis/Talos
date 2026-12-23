@@ -115,6 +115,7 @@ Settings come from built-in defaults, then `talosstep.json` in the working direc
 | **TalosStep.Windows** | `net10.0-windows10.0.19041.0` | Desktop tests on Windows. Brings in everything below |
 | [TalosStep](https://www.nuget.org/packages/TalosStep) | `net10.0` | The fluent API, settings and evidence, with your own sessions on any OS |
 | [TalosStep.Lifecycle](https://www.nuget.org/packages/TalosStep.Lifecycle) | `net10.0` | Setup, readiness, launch and cleanup of processes |
+| [TalosStep.MSTest](https://www.nuget.org/packages/TalosStep.MSTest) | `net10.0` | MSTest cases from feature files, and evidence in the test results |
 | [TalosStep.Gherkin](https://www.nuget.org/packages/TalosStep.Gherkin) | `net10.0` | Reading English feature files and binding steps |
 | [TalosStep.Core](https://www.nuget.org/packages/TalosStep.Core) | `net10.0` | The portable execution engine |
 

@@ -4,6 +4,8 @@
   "TalosStep.Lifecycle": "production",
   "TalosStep": "production",
   "TalosStep.Windows": "production",
+  "TalosStep.MSTest": "production",
+  "TalosStep.Templates": "template",
   "TalosStep.PayrollDemo": "example",
   "TalosStep.Consumer": "example",
   "TalosStep.Quality": "tool",

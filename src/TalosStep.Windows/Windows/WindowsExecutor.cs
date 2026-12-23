@@ -24,6 +24,8 @@ namespace TalosStep;
 internal sealed class WindowsExecutor(Settings settings,string[] arguments,bool attach,
     ApplicationLifecycle lifecycle,string[] masks,TimeProvider clock,IWaitStrategy? wait=null) : IPlanExecutor
 {
+    /// <summary>Receives each step and each lifecycle event while the attempt runs, or null.</summary>
+    internal IRunObserver? Observer {get;init;}
     /// <summary>Creates the video.</summary>
     internal IFrameEncoder Encoder {get;init;}=new FrameEncoder();
     /// <summary>Checks the video.</summary>
@@ -57,6 +59,13 @@ internal sealed class WindowsExecutor(Settings settings,string[] arguments,bool 
         bool created=false;
         using var timeout=new CancellationTokenSource(TimeSpan.FromMilliseconds(settings.AttemptTimeoutMs),clock);
         using var linked=CancellationTokenSource.CreateLinkedTokenSource(token,timeout.Token);
+        var notifier=RunNotifier.For(Observer,attempt,clock);
+        notifier?.AttemptStarted();
+        void Report(LifecycleEvent phase)
+        {
+            phases.Add(phase);
+            notifier?.PhaseChanged(new(phase.Phase,phase.Order,phase.State,phase.Duration.TotalMilliseconds,phase.FileName,phase.ProcessId,phase.ExitCode,phase.Cause));
+        }
         void Record(Exception ex)
         {
             if(error==null) error=ex;
@@ -111,6 +120,12 @@ internal sealed class WindowsExecutor(Settings settings,string[] arguments,bool 
                     var utc=clock.GetUtcNow();
                     double? offset=video?.ElapsedMs;
                     string state="Passed";
+                    // Log step provenance only. Never serialize input values, free text or arbitrary UI names.
+                    var origin=EvidenceReport.SafeOrigin(cmd);
+                    var selector=EvidenceReport.SafeSelector(cmd.Selector,masks);
+                    var limit=TimeSpan.FromMilliseconds(settings.StepTimeoutMs);
+                    notifier?.StepStarted(new(steps.Count+1,utc,cmd.Operation,selector,origin,0,"Started"),
+                        cmd.Fixture==null && cmd.Operation!=Operation.Screenshot ? limit : null,offset);
                     try
                     {
                         if(cmd.Fixture!=null) await cmd.Fixture(ct).ConfigureAwait(false);
@@ -123,17 +138,15 @@ internal sealed class WindowsExecutor(Settings settings,string[] arguments,bool 
                             catch(Exception ex) {throw EvidenceProblem.From(ex);}
                             files.Add(file);
                         }
-                        else await engine.ExecuteAsync(driver,cmd,TimeSpan.FromMilliseconds(settings.StepTimeoutMs),ct).ConfigureAwait(false);
+                        else await engine.ExecuteAsync(driver,cmd,limit,ct).ConfigureAwait(false);
                     }
                     catch(Exception ex) {state=ex.GetType().Name;throw;}
                     finally
                     {
-                        // Log step provenance only. Never serialize input values, free text or arbitrary UI names.
-                        var origin=EvidenceReport.SafeOrigin(cmd);
-                        var selector=EvidenceReport.SafeSelector(cmd.Selector,masks);
                         double elapsed=clock.GetElapsedTime(start).TotalMilliseconds;
                         steps.Add(new(steps.Count+1,utc,cmd.Operation,selector,origin,elapsed,state));
                         report.Add(new(steps.Count,utc,cmd.Operation,selector,origin,elapsed,state,offset));
+                        notifier?.StepFinished(steps[^1],offset);
                     }
                 }
             }
@@ -168,7 +181,7 @@ internal sealed class WindowsExecutor(Settings settings,string[] arguments,bool 
             store.Create();
             created=true;
             if(attach) await TestAsync(null,linked.Token).ConfigureAwait(false);
-            else await lifecycle.RunAsync(settings.Application!,arguments,(pid,ct)=>TestAsync(pid,ct),linked.Token,phases.Add).ConfigureAwait(false);
+            else await lifecycle.RunAsync(settings.Application!,arguments,(pid,ct)=>TestAsync(pid,ct),linked.Token,Report).ConfigureAwait(false);
         }
         catch(Exception ex)
         {
@@ -217,6 +230,8 @@ internal sealed class WindowsExecutor(Settings settings,string[] arguments,bool 
                 catch(Exception ex){Record(ex);}
             }
         }
-        return new(attempt,Status(),steps,manifest,error,warnings);
+        var result=new RunResult(attempt,Status(),steps,manifest,error,warnings);
+        notifier?.AttemptFinished(result);
+        return result;
     }
 }

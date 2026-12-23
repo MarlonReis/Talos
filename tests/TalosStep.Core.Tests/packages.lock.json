@@ -117,6 +117,14 @@
       "talosstep.lifecycle": {
         "type": "Project"
       },
+      "talosstep.mstest": {
+        "type": "Project",
+        "dependencies": {
+          "MSTest.TestFramework": "[4.5.3, )",
+          "TalosStep.Core": "[0.1.0, )",
+          "TalosStep.Gherkin": "[0.1.0, )"
+        }
+      },
       "talosstep.mutation": {
         "type": "Project"
       },

@@ -22,6 +22,7 @@ Targets `net10.0`.
 | `Command`, `Operation`, `Scope`, `StepOrigin` | One step of a plan, with its selector, scopes and where it came from |
 | `RunLimits` | Open, step and attempt limits and the poll interval. Defaults 30 s, 10 s, 120 s and 150 ms |
 | `PlanRunner` (`IPlanExecutor`) | Runs a plan in order within its limits, records the ordered `StepEvent` list and returns a `RunResult` |
+| `IRunObserver`, `RunEvent` | Follow the steps while they run. Set `PlanRunner.Observer`. A slow or broken observer never changes the attempt |
 | `IUiDriver`, `IUiSession`, `IUiSessionFactory` | The contract a backend implements. The Windows desktop and in-memory test doubles both implement it |
 | `PollingEngine`, `IWaitStrategy`, `FixedWait` | Repeats a check until it passes or its time runs out |
 | `Outcome` | `Passed`, `Failed`, `TimedOut`, `Cancelled` or `InfrastructureError` |

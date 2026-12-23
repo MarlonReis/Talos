@@ -7,8 +7,8 @@ using System.Text.RegularExpressions;
 string root=Environment.CurrentDirectory;
 if(!File.Exists("TalosStep.slnx")) throw new InvalidOperationException("Run this tool from the TalosStep root.");
 string mode=args.FirstOrDefault()??"test";
-if(mode is not ("bootstrap" or "core" or "test" or "trial" or "trial-core" or "quality" or "pack" or "release" or "mutation" or "audit" or "all"))
-    throw new ArgumentException("Expected bootstrap, core, test, trial, trial-core, quality, pack, mutation, audit, all or release.");
+if(mode is not ("bootstrap" or "core" or "test" or "trial" or "trial-core" or "quality" or "pack" or "templates" or "release" or "mutation" or "audit" or "all"))
+    throw new ArgumentException("Expected bootstrap, core, test, trial, trial-core, quality, pack, templates, mutation, audit, all or release.");
 // trial-core is a mutation trial that builds and runs only the portable suite. It never touches a window or a desktop.
 bool portableTrial=mode=="trial-core";
 // The desktop suite, the lifecycle checks, packaging and the full mutation campaign drive real Windows applications. On Linux and macOS the
@@ -26,6 +26,8 @@ bool restored=false,compiled=false,tests=false,coverage=false,mutation=false,pac
 string config="Release";
 var manifest=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllBytes("production.json"))!;
 var modules=manifest.Where(m=>m.Value=="production").Select(m=>m.Key).ToList();
+// Packages without an assembly. They are packed and published with the libraries.
+var templates=manifest.Where(m=>m.Value=="template").Select(m=>m.Key).ToList();
 var revision=Environment.GetEnvironmentVariable("BUILD_SOURCEVERSION")??"local";
 string tools=Path.Combine(root,"tools");
 string quality=Dll("Quality"),mutator=Dll("Mutation");
@@ -130,6 +132,14 @@ async Task<int> MainAsync()
         packed=await PackageAsync();
         if(!packed) Fail("Local package or consumer validation failed.");
         return packed?0:1;
+    }
+    if(mode=="templates")
+    {
+        // The desktop is not needed: every combination of the template options is compiled, and only listing the cases needs Windows.
+        var feed=await PackAsync();
+        bool created=feed!=null && await TemplatesAsync(feed);
+        if(!created) Fail("The project template failed.");
+        return created?0:1;
     }
     if(mode=="mutation") {mutation=await MutateAsync();return mutation?0:1;}
     bool measure=mode is "quality" or "release" or "all";
@@ -268,13 +278,20 @@ async Task<bool> MutateAsync()
     return await Dotnet(parameters.ToArray(),"mutate")==0;
 }
 
-async Task<bool> PackageAsync()
+async Task<string?> PackAsync()
 {
     var feed=Directory.CreateDirectory(Path.Combine(run,"feed")).FullName;
-    foreach(string name in modules)
+    foreach(string name in modules.Concat(templates))
     {
-        if(await Dotnet(["pack","src/"+name,"-c",config,"--no-restore","--no-build","-o",feed],"pack-"+name)!=0) return false;
+        if(await Dotnet(["pack","src/"+name,"-c",config,"--no-restore","--no-build","-o",feed],"pack-"+name)!=0) return null;
     }
+    return feed;
+}
+
+async Task<bool> PackageAsync()
+{
+    var feed=await PackAsync();
+    if(feed==null) return false;
     foreach(string file in Directory.GetFiles(feed,"*.nupkg"))
     {
         using var zip=ZipFile.OpenRead(file);
@@ -282,10 +299,13 @@ async Task<bool> PackageAsync()
         using var specStream=spec.Open();
         var metadata=XDocument.Load(specStream).Descendants().Single(x=>x.Name.LocalName=="metadata");
         var name=metadata.Elements().Single(x=>x.Name.LocalName=="id").Value;
-        if(!modules.Contains(name) || !zip.Entries.Any(e=>e.Name==name+".dll") ||
-            !zip.Entries.Any(e=>e.Name==name+".xml") ||
-            metadata.Descendants().Where(x=>x.Name.LocalName=="dependency").Any(x=>!modules.Contains((string?)x.Attribute("id")??"")))
-            return false;
+        bool template=templates.Contains(name);
+        if(!template && (!modules.Contains(name) || !zip.Entries.Any(e=>e.Name==name+".dll") || !zip.Entries.Any(e=>e.Name==name+".xml"))) return false;
+        // Only the MSTest adapter may bring the test framework. Every other package depends on TalosStep packages alone.
+        if(metadata.Descendants().Where(x=>x.Name.LocalName=="dependency").Select(x=>(string?)x.Attribute("id")??"")
+            .Any(id=>template || !modules.Contains(id) && !(name=="TalosStep.MSTest" && id=="MSTest.TestFramework"))) return false;
+        if(name=="TalosStep.MSTest" && (zip.GetEntry("buildTransitive/TalosStep.MSTest.targets")==null ||
+            zip.GetEntry("tools/net10.0/TalosStep.Generator.dll")==null || zip.GetEntry("tools/net10.0/TalosStep.Gherkin.dll")==null)) return false;
         if(metadata.Elements().SingleOrDefault(x=>x.Name.LocalName=="readme")?.Value!="README.md" ||
             metadata.Elements().SingleOrDefault(x=>x.Name.LocalName=="icon")?.Value!="icon.png") return false;
         foreach(var (entryName,source) in new[]{("README.md",$"docs/nuget/{name}.md"),("icon.png","docs/assets/icon.png"),
@@ -298,9 +318,10 @@ async Task<bool> PackageAsync()
                 .SequenceEqual(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(source)))) return false;
         }
         if(zip.Entries.Any(e=>e.Name.EndsWith(".vsix",StringComparison.OrdinalIgnoreCase) ||
-            (e.Name.EndsWith(".dll",StringComparison.OrdinalIgnoreCase) && !modules.Contains(Path.GetFileNameWithoutExtension(e.Name))))) return false;
+            (e.Name.EndsWith(".dll",StringComparison.OrdinalIgnoreCase) && !modules.Contains(Path.GetFileNameWithoutExtension(e.Name)) &&
+                !(name=="TalosStep.MSTest" && e.FullName=="tools/net10.0/TalosStep.Generator.dll")))) return false;
     }
-    if(Directory.GetFiles(feed,"*.nupkg").Length!=modules.Count) return false;
+    if(Directory.GetFiles(feed,"*.nupkg").Length!=modules.Count+templates.Count) return false;
     var packages=Directory.GetFiles(feed,"*.nupkg").ToDictionary(x=>Path.GetFileName(x),
         x=>Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(x))));
     File.WriteAllText(Path.Combine(run,"local-packages.json"),JsonSerializer.Serialize(packages));
@@ -315,8 +336,25 @@ async Task<bool> PackageAsync()
         new XElement("PackageSmoke","true"),new XElement("ImplicitUsings","enable"),new XElement("Nullable","enable"))))
         .Save(Path.Combine(consumer,"Directory.Build.props"));
     File.WriteAllText(Path.Combine(consumer,"Directory.Build.targets"),"<Project />");
-    // The Windows SDK targeting pack is an official Microsoft package from NuGet.org. TalosStep packages must come only
-    // from the local feed, so package source mapping pins them there and keeps a public look-alike from winning.
+    WriteFeedConfig(feed,consumer);
+    if(await Dotnet(["restore",project,"-p:PackageSmoke=true","--packages",Path.Combine(run,"packages")],"restore-consumer")!=0) return false;
+    using var assets=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(consumer,"obj","project.assets.json")));
+    var libraries=assets.RootElement.GetProperty("libraries").EnumerateObject().ToArray();
+    if(libraries.Any(x=>x.Value.GetProperty("type").GetString()=="project") ||
+        modules.Any(m=>m!="TalosStep.MSTest" && !libraries.Any(x=>x.Name==m+"/"+version))) return false;
+    packed=await Dotnet(["run","--project",project,"-p:PackageSmoke=true","-c",config,"--no-restore","--",demo],"consumer")==0;
+    if(packed)
+    {
+        var output=File.ReadAllText(Path.Combine(run,"consumer.log"));
+        packed=output.Contains("/valid/attempt-01 Passed",StringComparison.Ordinal) &&
+            output.Contains("/invalid/attempt-01 Passed",StringComparison.Ordinal);
+    }
+    return packed && await TemplatesAsync(feed);
+}
+
+// The Windows SDK targeting pack and MSTest are official Microsoft packages from NuGet.org. TalosStep packages must come only
+// from the local feed, so package source mapping pins them there and keeps a public look-alike from winning.
+void WriteFeedConfig(string feed,string folder)=>
     new XDocument(new XElement("configuration",
         new XElement("packageSources",new XElement("clear"),
             new XElement("add",new XAttribute("key","local-feed"),new XAttribute("value",feed)),
@@ -327,20 +365,51 @@ async Task<bool> PackageAsync()
                 modules.Select(m=>new XElement("package",new XAttribute("pattern",m)))),
             new XElement("packageSource",new XAttribute("key","nuget.org"),
                 new XElement("package",new XAttribute("pattern","*"))))))
-        .Save(Path.Combine(consumer,"NuGet.Config"));
-    if(await Dotnet(["restore",project,"-p:PackageSmoke=true","--packages",Path.Combine(run,"packages")],"restore-consumer")!=0) return false;
-    using var assets=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(consumer,"obj","project.assets.json")));
-    var libraries=assets.RootElement.GetProperty("libraries").EnumerateObject().ToArray();
-    if(libraries.Any(x=>x.Value.GetProperty("type").GetString()=="project") ||
-        modules.Any(m=>!libraries.Any(x=>x.Name==m+"/"+version))) return false;
-    packed=await Dotnet(["run","--project",project,"-p:PackageSmoke=true","-c",config,"--no-restore","--",demo],"consumer")==0;
-    if(packed)
+        .Save(Path.Combine(folder,"NuGet.Config"));
+
+// Creates one project for each combination of the template options, outside the repository tree rules, and compiles all of them in one build.
+// On Windows it also lists the cases of the sample feature.
+async Task<bool> TemplatesAsync(string feed)
+{
+    string work=Directory.CreateDirectory(Path.Combine(run,"templates")).FullName;
+    string hive=Path.Combine(work,"hive");
+    string version=XDocument.Load("Directory.Build.props").Descendants("Version").Single().Value;
+    if(await Dotnet(["new","install",Path.Combine(feed,"TalosStep.Templates."+version+".nupkg"),"--debug:custom-hive",hive],"template-install")!=0) return false;
+    WriteFeedConfig(feed,work);
+    File.WriteAllText(Path.Combine(work,"Directory.Build.props"),"<Project><PropertyGroup><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup></Project>");
+    File.WriteAllText(Path.Combine(work,"Directory.Build.targets"),"<Project />");
+    string[] options=["screenshotOnFailure","videoOnFailure","sampleFeature","lifecycle"];
+    var projects=new List<string>();
+    for(int mask=0;mask<1<<options.Length;mask++)
     {
-        var output=File.ReadAllText(Path.Combine(run,"consumer.log"));
-        packed=output.Contains("/valid/attempt-01 Passed",StringComparison.Ordinal) &&
-            output.Contains("/invalid/attempt-01 Passed",StringComparison.Ordinal);
+        // The names and values have characters that must be escaped in code, in JSON and in XML.
+        string name=$"Talos.My-App {mask:D2}";
+        List<string> create=["new","talosstep-uitest","-n",name,"-o",Path.Combine(work,"p"+mask.ToString("D2")),"--debug:custom-hive",hive,"--no-update-check",
+            "--application",@"C:\QA & Co\Démo.exe","--windowTitle","A \"title\" <1>"];
+        for(int bit=0;bit<options.Length;bit++) create.AddRange(["--"+options[bit],(mask&1<<bit)!=0 ? "true" : "false"]);
+        if(await Dotnet([..create],"template-"+mask)!=0) return false;
+        string project=Path.Combine(work,"p"+mask.ToString("D2"),name+".csproj");
+        using var settings=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(Path.GetDirectoryName(project)!,"talosstep.json")));
+        if(settings.RootElement.GetProperty("application").GetString()!=@"C:\QA & Co\Démo.exe" ||
+            settings.RootElement.GetProperty("mainWindow").GetString()!="A \"title\" <1>" ||
+            settings.RootElement.GetProperty("screenshotOnFailure").GetBoolean()!=((mask&1)!=0) ||
+            settings.RootElement.TryGetProperty("video",out _)!=((mask&2)!=0)) return false;
+        projects.Add(project);
     }
-    return packed;
+    string all=Path.Combine(work,"All.slnx");
+    new XDocument(new XElement("Solution",projects.Select(p=>new XElement("Project",new XAttribute("Path",Path.GetRelativePath(work,p).Replace('\\','/'))))))
+        .Save(all);
+    if(await Dotnet(["restore",all,"--packages",Path.Combine(run,"packages")],"template-restore")!=0 ||
+        await Dotnet(["build",all,"-c",config,"--no-restore"],"template-build")!=0) return false;
+    foreach(string project in projects.Where((_,mask)=>(mask&4)!=0))
+    {
+        string generated=Directory.GetFiles(Path.Combine(Path.GetDirectoryName(project)!,"obj",config),"TalosStep.FeatureSuites.g.cs",SearchOption.AllDirectories).Single();
+        if(Regex.Count(File.ReadAllText(generated),@"\[TestMethod\]")!=2) return false;
+    }
+    if(!desktop) return true;
+    if(await Dotnet(["run","--project",projects[^1],"-c",config,"--no-build","--","--list-tests"],"template-list")!=0) return false;
+    string listed=File.ReadAllText(Path.Combine(run,"template-list.log"));
+    return listed.Contains("Case_SAMPLE_001",StringComparison.Ordinal) && listed.Contains("Case_SAMPLE_002",StringComparison.Ordinal);
 }
 
 async Task<int> Dotnet(string[] arguments,string name)

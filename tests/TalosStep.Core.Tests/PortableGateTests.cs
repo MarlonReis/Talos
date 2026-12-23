@@ -20,7 +20,7 @@ public sealed class PortableGateTests
 
     [TestMethod]
     public void Gated_ForAPortableRun_IsOnlyThePortableModules() =>
-        CollectionAssert.AreEqual(new[] { "TalosStep.Core", "TalosStep.Gherkin" }, Inventory.Gated(Root(), true));
+        CollectionAssert.AreEqual(new[] { "TalosStep.Core", "TalosStep.Gherkin", "TalosStep.MSTest" }, Inventory.Gated(Root(), true));
 
     [TestMethod]
     public void PortableModules_OfTheCoverageGateAndTheMutationScope_AreTheSame() =>
