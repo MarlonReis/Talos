@@ -105,10 +105,15 @@ public sealed class EventPipeTests
     {
         string name = NewName();
         await using var server = Server(name);
-        var connected = server.WaitForConnectionAsync();
+        // Windows ends a write only when the reader takes the bytes, so this reader takes the first one and then stops.
+        var first = Task.Run(async () =>
+        {
+            await server.WaitForConnectionAsync();
+            await server.ReadExactlyAsync(new byte[1]);
+        });
         var pipe = new EventPipe(name);
         pipe.Send([1]);
-        await connected.Finishes();
+        await first.Finishes();
         var block = new byte[64 * 1024];
         Assert.ThrowsExactly<IOException>(() => { for (int i = 0; i < 1000; i++) pipe.Send(block); });
     }
