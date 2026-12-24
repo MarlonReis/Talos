@@ -6,7 +6,7 @@ namespace TalosStep.Tests;
 [TestClass]
 public sealed class MutationScopeAndCatalogTests
 {
-    private static readonly string[] Production = ["TalosStep", "TalosStep.Core", "TalosStep.Gherkin", "TalosStep.Lifecycle"];
+    private static readonly string[] Production = ["TalosStep", "TalosStep.Core", "TalosStep.Gherkin", "TalosStep.Lifecycle", "TalosStep.MSTest"];
 
     // ---- Scope -------------------------------------------------------------------------------------------------
 
@@ -14,7 +14,7 @@ public sealed class MutationScopeAndCatalogTests
     public void Parse_WithPortable_UsesOnlyThePortableModulesAndNoDesktop()
     {
         var scope = MutationScope.Parse("portable", Production);
-        CollectionAssert.AreEqual(new[] { "TalosStep.Core", "TalosStep.Gherkin" }, scope.Modules);
+        CollectionAssert.AreEqual(new[] { "TalosStep.Core", "TalosStep.Gherkin", "TalosStep.MSTest" }, scope.Modules);
         Assert.AreEqual("core", scope.Suite);
         Assert.IsFalse(scope.NeedsIsolatedDesktop);
     }
@@ -282,7 +282,7 @@ public sealed class MutationScopeAndCatalogTests
     public void Modules_FromTheManifest_AreTheProductionOnesInOrder()
     {
         var modules = ProductionManifest.Modules(FindRoot());
-        CollectionAssert.AreEqual(new[] { "TalosStep", "TalosStep.Core", "TalosStep.Gherkin", "TalosStep.Lifecycle", "TalosStep.Windows" }, modules);
+        CollectionAssert.AreEqual(new[] { "TalosStep", "TalosStep.Core", "TalosStep.Gherkin", "TalosStep.Lifecycle", "TalosStep.MSTest", "TalosStep.Windows" }, modules);
     }
 
     [TestMethod]

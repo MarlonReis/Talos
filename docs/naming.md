@@ -12,7 +12,7 @@ Use English for every framework-owned name and message, from private fields to p
 | Private fields, including `static` and `const` | _camelCase | `_attemptTimeout`, `_pollInterval` |
 | Asynchronous operations | Async suffix | `RunAsync` |
 | Configuration | camelCase keys in `talosstep.json`. Durations end with `Ms` and hold milliseconds | `stepTimeoutMs` |
-| Environment variables | TALOSSTEP_ prefix | `TALOSSTEP_ATTEMPT_ID` |
+| Environment variables | TALOSSTEP_ prefix | `TALOSSTEP_ATTEMPT_ID`, `TALOSSTEP_EVENTS_PIPE` |
 | Tests | `Operation_Condition_ExpectedBehavior`. Applied to the attempt identity and package audit tests. Other suites keep sentence names that the [requirement map](requirement-tests.json) refers to | `Create_WithZeroAttemptNumber_ThrowsArgumentOutOfRangeException` |
 | Feature files | English names and language declaration | `XmlValidation.feature`, `# language: en` |
 
@@ -28,6 +28,12 @@ Use English for every framework-owned name and message, from private fields to p
 | Capture evidence | `CaptureScreenshot`, `ScreenshotOnFailure`, `VideoOnFailure`, `AlwaysRecordVideo`, `DisableVideo` |
 | Configure the lifecycle | `ApplicationLifecycle.Configure`, `BeforeLaunch`, `AfterExit`, `UseBash`, `Timeouts`, `Build`, `RunAsync` |
 | Run commands and wait | `Run`, `Start`, `WaitFor`, `WaitForWindow`, `WaitUntil` |
+| Follow a run | `IRunObserver`, `Observe`, `RunEvent`, `RunEventKind`, `PhaseEvent`, `PlanRunner.Observer`, `LifecycleCause.Of` |
+| Connect to MSTest | `FeatureSuite`, `RunCaseAsync`, `Load`, `MsTestEvidence.Attach` |
+
+## Build and template names
+
+MSBuild properties and items of `TalosStep.MSTest` start with `TalosStep`: `TalosStepGenerateSuites`, `TalosStepEnableDefaultFeatures`, `TalosStepCopyFeatures`, `TalosStepSuiteNamespace`, `TalosStepSuiteBaseType`, `TalosStepSuiteFile`, `TalosStepGeneratorPath` and the item `TalosStepFeature`. Build errors use `TALOSSTEP` and three digits. The template is `talosstep-uitest`, and its options are `application`, `windowTitle`, `screenshotOnFailure`, `videoOnFailure`, `sampleFeature` and `lifecycle`.
 
 ## Public API inventory
 

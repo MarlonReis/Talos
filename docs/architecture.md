@@ -1,6 +1,6 @@
 # TalosStep architecture
 
-The portable core owns attempt identity, commands, polling and result contracts. Gherkin only parses and binds business steps. Neither references Windows. TalosStep is the portable composition root: the fluent entry point, settings and evidence, on `net10.0`. TalosStep.Windows is the desktop backend for Windows. It combines the lifecycle, an MTA automation worker and window capture, and TalosStep finds it by name only on Windows. The generator is a build tool, not a runtime dependency. Both test projects use the Microsoft test runner. The consumer exercises the project or isolated local packages.
+The portable core owns attempt identity, commands, polling and result contracts. Gherkin only parses and binds business steps. Neither references Windows. TalosStep is the portable composition root: the fluent entry point, settings and evidence, on `net10.0`. TalosStep.Windows is the desktop backend for Windows. It combines the lifecycle, an MTA automation worker and window capture, and TalosStep finds it by name only on Windows. TalosStep.MSTest connects feature files and evidence to MSTest. It is the only package that depends on the test framework, and it carries the generator, which is a build tool and not a runtime dependency. TalosStep.Templates is a project template without an assembly. Both test projects use the Microsoft test runner. The consumer exercises the project or isolated local packages.
 
 | Principle | Design decision | Verification |
 |---|---|---|
@@ -51,6 +51,25 @@ The first failure of an attempt is the cause. Later failures, for example while 
 
 A process is closed by force only when its id and creation time match what was recorded when it started. The application of `AttachToWindow` and processes of other owners are never started or ended by this type. A plan cannot run the same application twice at the same time.
 
+## Events while a test runs
+
+`RunResult.Steps` exists only at the end. An `IRunObserver` sees the same steps while they run, and an editor can show them live. Both executors report through one `RunNotifier`, so the order and the data are the same: `AttemptStarted`, then `StepStarted` and `StepFinished` for each step, `Lifecycle` for each change around the application, and `AttemptFinished`. Without an observer the notifier creates nothing.
+
+An observer only watches. The executor adds each event to a queue of 256 entries and goes on, and a background task calls the observer. A full queue drops the event, and an exception in the observer is ignored. Both are counted, and the next event has the number. The attempt never waits for the delivery, so the result can be ready before the last event was read.
+
+`EventSender` is the observer of a suite when the environment variable `TALOSSTEP_EVENTS_PIPE` has the name of a pipe. It writes one JSON object on each line to a named pipe of the current user. It waits at most 500 ms to connect and 500 ms for one line. After one failure the channel stays closed for the rest of the process.
+
+| Field | Value |
+|---|---|
+| `version`, `attempt`, `sequence`, `utc`, `type` | Always present. `type` is `attemptStarted`, `stepStarted`, `stepFinished`, `lifecycle` or `attemptFinished` |
+| `order`, `operation`, `selector`, `source`, `line`, `row` | The step. The selector passes `EvidenceReport.SafeSelector`, and the source is a file name |
+| `state`, `durationMs`, `limitMs`, `videoOffsetMs` | `Started`, `Passed` or the type name of the exception, and the times in milliseconds |
+| `phase`, `order`, `fileName`, `processId`, `exitCode`, `cause` | The lifecycle. `cause` is a fixed code of `LifecycleCause`, such as `CommandTimeout` |
+| `manifest` | The full path of `manifest.json`, only in the last event |
+| `dropped` | The number of lost events, when there are any |
+
+The argument of a command, the sentence of a step, the text of a window and the message of an exception have no field in `EventLine`, so they cannot be sent. `LifecycleEvent` has the file name of a command for the same reason and never its arguments, because they can hold a secret.
+
 ## UI Automation adapter
 
 `WindowDriver` is the adapter between the framework and a real Windows application. It pins one window and joins three small parts for each query. This is the only place that references UI Automation, so the portable core has no COM.
@@ -67,7 +86,9 @@ A locator is an immutable value and is resolved again at every query. Nothing is
 
 ## Gherkin reading and MSTest generation
 
-A feature file is read in separate stages: `FeatureSource` (strict UTF-8), `FeatureLexer` (one token per line), `FeatureParser` (immutable `FeatureSyntax` tree), `SyntaxValidator`, `CaseExpander` (one `ScenarioCase` per scenario and per example row), `Bindings<T>.Bind` (one definition per step) and `StepExecution<T>` (runs the chosen callbacks). `FeaturePipeline` joins the first four. `SuiteGenerator` turns the cases into MSTest classes at build time. `TalosStep.Generator` is a three-line shell around it.
+A feature file is read in separate stages: `FeatureSource` (strict UTF-8), `FeatureLexer` (one token per line), `FeatureParser` (immutable `FeatureSyntax` tree), `SyntaxValidator`, `CaseExpander` (one `ScenarioCase` per scenario and per example row), `Bindings<T>.Bind` (one definition per step) and `StepExecution<T>` (runs the chosen callbacks). `FeaturePipeline` joins the first four. `SuiteGenerator` turns the cases into MSTest classes at build time. `SuiteCommand` reads a request file, reports every problem as `path(line,column): error CODE: text` and calls the generator. `TalosStep.Generator` is a three-line shell around it.
+
+The package `TalosStep.MSTest` has a `buildTransitive` target that runs that tool before `CoreCompile`. Names travel in a request file and never on a command line. The target has declared inputs and a stamp, so an unchanged project does not start the tool, and removing a feature file changes the request. `tests/TalosStep.Windows.Tests` imports the same target, so there is one path. `FeatureSuite` and `MsTestEvidence` are the public types.
 
 | Principle | Decision in this step | Verification |
 |---|---|---|

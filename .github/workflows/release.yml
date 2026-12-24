@@ -143,7 +143,7 @@ jobs:
           Set-Content $file ($text -replace '<Version>[^<]*</Version>', "<Version>$env:VERSION</Version>") -NoNewline
           Write-Output "Version $env:VERSION"
 
-      # Audits the dependencies, packs the libraries and runs a clean consumer against the packages.
+      # Audits the dependencies, packs the libraries and the project template, compiles every combination of the template options and runs a clean consumer against the packages.
       - name: Pack and try the packages
         shell: pwsh
         run: .\Verify.cmd pack

@@ -3,6 +3,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TalosStep.Core;
 using TalosStep.Gherkin;
 using TalosStep.Lifecycle;
+using TalosStep.MSTest;
 
 [assembly: DoNotParallelize]
 namespace TalosStep.Integration;
@@ -35,20 +36,6 @@ internal static class Fixture
         }
         throw new TimeoutException("The process did not show a window in time.");
     }
-}
-
-/// <summary>
-/// The base of every generated feature class. The generator writes one method per case that calls <see cref="RunCaseAsync"/>.
-/// Each feature file has its own class, so its steps never compete with the steps of another file.
-/// </summary>
-public abstract class FeatureSuite
-{
-    public TestContext TestContext {get;set;}=null!;
-
-    protected abstract Task RunCaseAsync(string file,string id);
-
-    protected static ScenarioCase Load(string file,string id)=>
-        FeatureReader.Read(Path.Combine(AppContext.BaseDirectory,"Features",file)).Single(x=>x.Id==id);
 }
 
 public sealed partial class XmlValidationFeatureTests

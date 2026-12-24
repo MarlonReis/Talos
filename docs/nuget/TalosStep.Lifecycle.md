@@ -70,6 +70,7 @@ Files are checked and processes start only when `RunAsync` runs. Use absolute pa
 ## Ownership and failures
 
 - Every started process is recorded by ID, creation time and session. A process is closed by force only if its ID and creation time still match, so a reused ID is never hit. Processes of other people and attached applications are never closed.
+- Events have the file name of a command in `FileName` and a fixed code such as `CommandTimeout` in `Cause`. They never have its arguments or its folder.
 - Every child gets `TALOSSTEP_ATTEMPT_ID`, the same token as `AttemptToken` in the events.
 - The first failure stays the cause; later errors are in `Exception.Data["SecondaryErrors"]`.
 

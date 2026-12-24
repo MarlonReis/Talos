@@ -1,0 +1,71 @@
+<Project>
+  <!--
+    Creates one MSTest class for each feature file, before the compiler runs.
+
+    Property                          Default                                    Meaning
+    TalosStepGenerateSuites           true                                       False turns the generator off.
+    TalosStepEnableDefaultFeatures    true                                       False stops the search for *.feature files. Add TalosStepFeature items yourself.
+    TalosStepCopyFeatures             true                                       Copies each feature file to Features/ in the output folder, where FeatureSuite.Load reads it.
+    TalosStepSuiteNamespace           $(RootNamespace)                           The namespace of the generated classes.
+    TalosStepSuiteBaseType            global::TalosStep.MSTest.FeatureSuite      The base class. Use your own subclass to share one RunCaseAsync.
+    TalosStepSuiteFile                obj/.../TalosStep.FeatureSuites.g.cs       The generated file.
+    TalosStepGeneratorPath            the copy inside this package               The generator to run.
+  -->
+  <PropertyGroup>
+    <TalosStepGenerateSuites Condition="'$(TalosStepGenerateSuites)' == ''">true</TalosStepGenerateSuites>
+    <TalosStepEnableDefaultFeatures Condition="'$(TalosStepEnableDefaultFeatures)' == ''">true</TalosStepEnableDefaultFeatures>
+    <TalosStepCopyFeatures Condition="'$(TalosStepCopyFeatures)' == ''">true</TalosStepCopyFeatures>
+    <TalosStepSuiteBaseType Condition="'$(TalosStepSuiteBaseType)' == ''">global::TalosStep.MSTest.FeatureSuite</TalosStepSuiteBaseType>
+    <TalosStepGeneratorPath Condition="'$(TalosStepGeneratorPath)' == ''">$(MSBuildThisFileDirectory)../tools/net10.0/TalosStep.Generator.dll</TalosStepGeneratorPath>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TalosStepGenerateSuites)' == 'true' And '$(TalosStepEnableDefaultFeatures)' == 'true'">
+    <TalosStepFeature Include="**/*.feature" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TalosStepGenerateSuites)' == 'true' And '$(TalosStepCopyFeatures)' == 'true'">
+    <None Remove="@(TalosStepFeature)" />
+    <None Include="@(TalosStepFeature)" Link="Features/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="TalosStepPrepareSuites" Condition="'$(TalosStepGenerateSuites)' == 'true' And '@(TalosStepFeature)' != ''">
+    <PropertyGroup>
+      <TalosStepSuiteNamespace Condition="'$(TalosStepSuiteNamespace)' == ''">$(RootNamespace)</TalosStepSuiteNamespace>
+      <TalosStepSuiteFile Condition="'$(TalosStepSuiteFile)' == ''">$(IntermediateOutputPath)TalosStep.FeatureSuites.g.cs</TalosStepSuiteFile>
+      <_TalosStepRequest>$(IntermediateOutputPath)TalosStep.FeatureSuites.request</_TalosStepRequest>
+      <_TalosStepStamp>$(IntermediateOutputPath)TalosStep.FeatureSuites.stamp</_TalosStepStamp>
+      <_TalosStepHost>$(DOTNET_HOST_PATH)</_TalosStepHost>
+      <_TalosStepHost Condition="'$(_TalosStepHost)' == ''">dotnet</_TalosStepHost>
+    </PropertyGroup>
+    <ItemGroup>
+      <_TalosStepLine Include="output=$(TalosStepSuiteFile)" />
+      <_TalosStepLine Include="namespace=$(TalosStepSuiteNamespace)" />
+      <_TalosStepLine Include="base=$(TalosStepSuiteBaseType)" />
+      <_TalosStepLine Include="@(TalosStepFeature->'feature=%(FullPath)')" />
+    </ItemGroup>
+    <!-- Names travel in this file and never on a command line. It changes when a feature is added, removed or renamed. -->
+    <WriteLinesToFile File="$(_TalosStepRequest)" Lines="@(_TalosStepLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <Target Name="TalosStepGenerateFeatureSuites" DependsOnTargets="TalosStepPrepareSuites"
+          Condition="'$(TalosStepGenerateSuites)' == 'true' And '@(TalosStepFeature)' != ''"
+          Inputs="@(TalosStepFeature);$(_TalosStepRequest);$(TalosStepGeneratorPath)" Outputs="$(_TalosStepStamp)">
+    <!-- The generator reports a problem as "file(line,column): error TALOSSTEP001: text", which MSBuild and the editors understand. -->
+    <Exec Command="&quot;$(_TalosStepHost)&quot; &quot;$(TalosStepGeneratorPath)&quot; &quot;$(_TalosStepRequest)&quot;"
+          WorkingDirectory="$(MSBuildProjectDirectory)" StandardOutputImportance="low" IgnoreExitCode="true">
+      <Output TaskParameter="ExitCode" PropertyName="_TalosStepExitCode" />
+    </Exec>
+    <!-- 2 means that the generator already reported each problem at its own line. Any other code is a failure of the generator itself. -->
+    <Error Condition="'$(_TalosStepExitCode)' == '2'" Code="TALOSSTEP000" Text="No test was generated. Correct the problems listed above." />
+    <Error Condition="'$(_TalosStepExitCode)' != '0'" Code="TALOSSTEP004" Text="The TalosStep generator could not run. It ended with code $(_TalosStepExitCode)." />
+    <Touch Files="$(_TalosStepStamp)" AlwaysCreate="true" />
+  </Target>
+
+  <Target Name="TalosStepAddFeatureSuites" BeforeTargets="CoreCompile" DependsOnTargets="TalosStepGenerateFeatureSuites"
+          Condition="'$(TalosStepGenerateSuites)' == 'true' And '@(TalosStepFeature)' != ''">
+    <ItemGroup>
+      <Compile Remove="$(TalosStepSuiteFile)" />
+      <Compile Include="$(TalosStepSuiteFile)" />
+      <FileWrites Include="$(TalosStepSuiteFile);$(_TalosStepRequest);$(_TalosStepStamp)" />
+    </ItemGroup>
+  </Target>
+</Project>

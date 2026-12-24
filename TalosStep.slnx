@@ -4,6 +4,8 @@
   <Project Path="src/TalosStep.Lifecycle/TalosStep.Lifecycle.csproj" />
   <Project Path="src/TalosStep/TalosStep.csproj" />
   <Project Path="src/TalosStep.Windows/TalosStep.Windows.csproj" />
+  <Project Path="src/TalosStep.MSTest/TalosStep.MSTest.csproj" />
+  <Project Path="src/TalosStep.Templates/TalosStep.Templates.csproj" />
   <Project Path="examples/TalosStep.PayrollDemo/TalosStep.PayrollDemo.csproj" />
   <Project Path="examples/TalosStep.Consumer/TalosStep.Consumer.csproj" />
   <Project Path="tools/TalosStep.Quality/TalosStep.Quality.csproj" />

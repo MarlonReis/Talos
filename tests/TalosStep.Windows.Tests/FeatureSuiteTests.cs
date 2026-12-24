@@ -4,6 +4,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TalosStep.Core;
 using TalosStep.Gherkin;
 using TalosStep.Tests;
+using TalosStep.MSTest;
 
 namespace TalosStep.Integration;
 
@@ -26,7 +27,7 @@ public sealed class FeatureSuiteTests
         method.GetCustomAttributes<TestCategoryAttribute>().SelectMany(a => a.TestCategories).ToArray();
 
     private static Type[] Suites() =>
-        typeof(FeatureSuite).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(FeatureSuite))).OrderBy(t => t.Name, StringComparer.Ordinal).ToArray();
+        typeof(FeatureSuiteTests).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(FeatureSuite))).OrderBy(t => t.Name, StringComparer.Ordinal).ToArray();
 
     [TestMethod]
     public void Discover_EachFeatureFile_HasItsOwnSuiteWithOneMethodPerExpandedCase()
@@ -45,7 +46,7 @@ public sealed class FeatureSuiteTests
     [TestMethod]
     public void Discover_EveryCaseIdentifier_BelongsToExactlyOneTestMethodSoNoFluentVariantRunsItAgain()
     {
-        var methods = typeof(FeatureSuite).Assembly.GetTypes()
+        var methods = typeof(FeatureSuiteTests).Assembly.GetTypes()
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
             .Where(m => m.GetCustomAttribute<TestMethodAttribute>(true) != null).ToArray();
         var ids = Directory.GetFiles(Support, "*.feature").SelectMany(f => CasesOf(Path.GetFileName(f))).Select(c => c.Id).ToArray();

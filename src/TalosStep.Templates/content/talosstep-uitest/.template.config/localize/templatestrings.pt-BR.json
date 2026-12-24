@@ -1,0 +1,17 @@
+{
+  "author": "TalosStep",
+  "name": "Projeto de teste de interface do TalosStep",
+  "description": "Um projeto MSTest que testa um aplicativo do Windows com o TalosStep e arquivos .feature.",
+  "symbols/application/displayName": "Aplicativo",
+  "symbols/application/description": "O caminho absoluto do arquivo .exe a testar.",
+  "symbols/windowTitle/displayName": "Título da janela",
+  "symbols/windowTitle/description": "O título exato da janela principal.",
+  "symbols/screenshotOnFailure/displayName": "Captura na falha",
+  "symbols/screenshotOnFailure/description": "Guarda uma imagem da janela quando um caso falha.",
+  "symbols/videoOnFailure/displayName": "Vídeo na falha",
+  "symbols/videoOnFailure/description": "Guarda um vídeo da janela quando um caso falha.",
+  "symbols/sampleFeature/displayName": "Arquivo .feature de exemplo",
+  "symbols/sampleFeature/description": "Adiciona um arquivo .feature com dois cenários.",
+  "symbols/lifecycle/displayName": "Ciclo de vida",
+  "symbols/lifecycle/description": "Adiciona um lugar para comandos que rodam antes de o aplicativo abrir e depois de ele fechar."
+}

@@ -130,15 +130,27 @@ public sealed record Settings
     internal static Settings Read(string? path)
     {
         path=path??Path.GetFullPath("talosstep.json");
+        return Read(File.Exists(path) ? File.ReadAllText(path) : null,Environment.GetEnvironmentVariable);
+    }
+
+    /// <summary>Reads settings from a text and from variables given by the caller. An editor uses it to show what a test will read.</summary>
+    /// <param name="json">The content of the settings file, or null when there is no file.</param>
+    /// <param name="variable">Returns the value of an environment variable, or null.</param>
+    /// <returns>The settings before any fluent call.</returns>
+    /// <exception cref="JsonException">The text is malformed or has an unknown key.</exception>
+    /// <exception cref="InvalidDataException">The text holds only <c>null</c>.</exception>
+    /// <exception cref="ArgumentException">A variable cannot be read. The message names every one of them.</exception>
+    internal static Settings Read(string? json,Func<string,string?> variable)
+    {
         var options=new JsonSerializerOptions(JsonSerializerDefaults.Web)
         {
             UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,
             Converters={new JsonStringEnumConverter<Recording>(allowIntegerValues:false)}
         };
-        var settings=File.Exists(path) ? JsonSerializer.Deserialize<Settings>(File.ReadAllText(path),options)
+        var settings=json!=null ? JsonSerializer.Deserialize<Settings>(json,options)
             ?? throw new InvalidDataException("Settings cannot be null.") : new Settings();
         var errors=new List<string>();
-        string? Env(string key) => Environment.GetEnvironmentVariable("TALOSSTEP_"+key);
+        string? Env(string key) => variable("TALOSSTEP_"+key);
         int Number(string key, int previous)
         {
             if (Env(key) is not string text) return previous;
@@ -193,18 +205,20 @@ public sealed record Settings
     internal void Validate(bool attach, bool injected)
     {
         var errors=new List<string>();
-        if ((!attach && !injected || Application!=null) && (string.IsNullOrWhiteSpace(Application) ||
-            !Path.IsPathFullyQualified(Application) || !Application.EndsWith(".exe",StringComparison.OrdinalIgnoreCase) || !File.Exists(Application)))
-            errors.Add("application");
-        if (string.IsNullOrWhiteSpace(MainWindow) && !injected) errors.Add("mainWindow");
-        if (!RunLimits.IsLimit(TimeSpan.FromMilliseconds(OpenTimeoutMs))) errors.Add("openTimeoutMs");
-        if (!RunLimits.IsLimit(TimeSpan.FromMilliseconds(StepTimeoutMs))) errors.Add("stepTimeoutMs");
-        if (!RunLimits.IsLimit(TimeSpan.FromMilliseconds(AttemptTimeoutMs))) errors.Add("attemptTimeoutMs");
-        if (!RunLimits.IsPoll(TimeSpan.FromMilliseconds(PollMs))) errors.Add("pollMs");
-        if (QueueCapacity is <1 or >64) errors.Add("queueCapacity");
-        if (!RunLimits.IsLimit(TimeSpan.FromMilliseconds(FinalizationTimeoutMs))) errors.Add("finalizationTimeoutMs");
-        if (!Enum.IsDefined(Video) || FramesPerSecond is <1 or >30) errors.Add("video");
-        if (!Path.IsPathFullyQualified(EvidenceDirectory)) errors.Add("evidenceDirectory");
+        void Check(params SettingField[] fields)
+        {
+            if (!fields.All(field=>field.Accepts(this))) errors.Add(fields[0].Name);
+        }
+        if (!attach && !injected || Application!=null) Check(SettingFields.Application);
+        if (!injected) Check(SettingFields.MainWindow);
+        Check(SettingFields.OpenTimeoutMs);
+        Check(SettingFields.StepTimeoutMs);
+        Check(SettingFields.AttemptTimeoutMs);
+        Check(SettingFields.PollMs);
+        Check(SettingFields.QueueCapacity);
+        Check(SettingFields.FinalizationTimeoutMs);
+        Check(SettingFields.Video,SettingFields.FramesPerSecond);
+        Check(SettingFields.EvidenceDirectory);
         if (errors.Count>0) throw new ArgumentException("Invalid settings: "+string.Join(", ",errors));
     }
 }

@@ -22,6 +22,7 @@ Targets `net10.0`.
 | Run TalosStep plans against your own sessions, on any OS | **TalosStep** |
 | Check a console program's exit code and output | **TalosStep** |
 | Only prepare, launch and clean up processes | [TalosStep.Lifecycle](https://www.nuget.org/packages/TalosStep.Lifecycle) |
+| Create MSTest cases from feature files | [TalosStep.MSTest](https://www.nuget.org/packages/TalosStep.MSTest) |
 | Only parse English Gherkin | [TalosStep.Gherkin](https://www.nuget.org/packages/TalosStep.Gherkin) |
 
 ## A test plan

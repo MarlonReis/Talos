@@ -16,7 +16,13 @@ namespace TalosStep.Lifecycle;
 /// <param name="SessionId">The Windows session of the attempt. It is set for events that belong to one process.</param>
 public sealed record LifecycleEvent(string Phase, int Order, string State, TimeSpan Duration,
     int? ProcessId = null, int? ExitCode = null, string? AttemptToken = null,
-    DateTimeOffset? StartedAtUtc = null, int? SessionId = null);
+    DateTimeOffset? StartedAtUtc = null, int? SessionId = null)
+{
+    /// <summary>The name of the file that ran, without its folder and its arguments, or null for a wait that starts nothing.</summary>
+    public string? FileName { get; init; }
+    /// <summary>The fixed code of a known failure, such as <c>CommandTimeout</c>, or null. See <see cref="LifecycleCause"/>.</summary>
+    public string? Cause { get; init; }
+}
 
 /// <summary>
 /// Runs one application inside its prerequisites: setup commands and dependencies first, the application next, then the commands that follow
@@ -275,12 +281,12 @@ public sealed class ApplicationLifecycle
         OwnedProcess? app = null;
 
         void Emit(string phase, int order, string state, long startedAt,
-            ProcessIdentity? identity = null, int? exitCode = null)
+            ProcessIdentity? identity = null, int? exitCode = null, string? file = null, Exception? failure = null)
         {
             try
             {
                 onEvent?.Invoke(new(phase, order, state, Stopwatch.GetElapsedTime(startedAt), identity?.ProcessId, exitCode, id,
-                    identity?.StartedAtUtc, identity?.SessionId));
+                    identity?.StartedAtUtc, identity?.SessionId) { FileName = Path.GetFileName(file), Cause = LifecycleCause.Of(failure) });
             }
             catch (Exception ex) { errors.AddSecondary(ex); }
         }
@@ -294,11 +300,11 @@ public sealed class ApplicationLifecycle
             {
                 await RunCommandAsync(c, id, launcher, terminator, token, errors.AddSecondary, (p, e) => (identity, exitCode) = (p, e))
                     .ConfigureAwait(false);
-                Emit(phase, order, "Passed", timestamp, identity, exitCode);
+                Emit(phase, order, "Passed", timestamp, identity, exitCode, c.FilePath);
             }
             catch (Exception ex)
             {
-                Emit(phase, order, ex.GetType().Name, timestamp, identity, exitCode);
+                Emit(phase, order, ex.GetType().Name, timestamp, identity, exitCode, c.FilePath, ex);
                 throw;
             }
         }
@@ -325,11 +331,11 @@ public sealed class ApplicationLifecycle
                         dependencies.Add(dep);
                     }
                     await Readiness.WaitAsync(e, dep?.Process, dependencies, ct).ConfigureAwait(false);
-                    Emit("Before", i+1, "Ready", timestamp, dep?.Identity);
+                    Emit("Before", i+1, "Ready", timestamp, dep?.Identity, file: e.Command?.FilePath);
                 }
                 catch (Exception ex)
                 {
-                    Emit("Before", i+1, ex.GetType().Name, timestamp, dep?.Identity);
+                    Emit("Before", i+1, ex.GetType().Name, timestamp, dep?.Identity, file: e.Command?.FilePath, failure: ex);
                     throw;
                 }
             }
@@ -337,7 +343,7 @@ public sealed class ApplicationLifecycle
             Readiness.CheckDependencies(dependencies);
             long startedAt = Stopwatch.GetTimestamp();
             app = launcher.StartApplication(target, id, capture);
-            Emit("Application", 1, "Started", startedAt, app.Identity);
+            Emit("Application", 1, "Started", startedAt, app.Identity, file: target.FilePath);
             if (capture != null)
                 await capture.ReadAsync(app.Process,ct).ConfigureAwait(false);
             else if (test is null)
@@ -362,7 +368,7 @@ public sealed class ApplicationLifecycle
                     bool forced = await terminator.StopAsync(app).ConfigureAwait(false);
                     exitConfirmed = ConfirmExit(app.Process);
                     if (!exitConfirmed) throw new TimeoutException("ProcessExitUnconfirmed");
-                    Emit("Application", 1, forced ? "ForcedExit" : "Exited", timestamp, app.Identity, app.Process.ExitCode);
+                    Emit("Application", 1, forced ? "ForcedExit" : "Exited", timestamp, app.Identity, app.Process.ExitCode, target.FilePath);
                     if (forced) errors.Record(new InvalidOperationException("ApplicationForcedExit"));
                     else if (!errors.HasPrimary && app.Process.ExitCode != (capture?.ExpectedExitCode ?? 0))
                         errors.Record(new InvalidOperationException($"ApplicationFailed (exit code {app.Process.ExitCode})."));
@@ -370,7 +376,7 @@ public sealed class ApplicationLifecycle
                 catch (Exception ex)
                 {
                     errors.Record(ex);
-                    Emit("Application", 1, "ExitUnconfirmed", timestamp, app.Identity);
+                    Emit("Application", 1, "ExitUnconfirmed", timestamp, app.Identity, file: target.FilePath, failure: ex);
                 }
                 app.Dispose();
                 // After-exit commands run only once the exit is confirmed. They are skipped when the target never started
@@ -393,12 +399,12 @@ public sealed class ApplicationLifecycle
                 try
                 {
                     bool forced = await terminator.StopAsync(owned).ConfigureAwait(false);
-                    Emit("Cleanup", i+1, forced ? "ForcedExit" : "Exited", timestamp, owned.Identity, owned.Process.ExitCode);
+                    Emit("Cleanup", i+1, forced ? "ForcedExit" : "Exited", timestamp, owned.Identity, owned.Process.ExitCode, owned.FilePath);
                 }
                 catch (Exception ex)
                 {
                     errors.Record(ex);
-                    Emit("Cleanup", i+1, "ExitUnconfirmed", timestamp, owned.Identity);
+                    Emit("Cleanup", i+1, "ExitUnconfirmed", timestamp, owned.Identity, file: owned.FilePath, failure: ex);
                 }
                 finally { owned.Dispose(); }
             }

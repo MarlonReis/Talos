@@ -59,7 +59,7 @@ internal sealed class ProcessLauncher(ProcessCommand? interpreter, int sessionId
         foreach (string argument in command.Args) info.ArgumentList.Add(argument);
         // Without shell execution, Start returns a new process or throws. It never returns null.
         var process = Process.Start(info)!;
-        return new OwnedProcess(process, ProcessIdentity.Capture(process, sessionId));
+        return new OwnedProcess(process, ProcessIdentity.Capture(process, sessionId)) { FilePath = command.FilePath };
     }
 
     /// <summary>Reads a stream to its end and throws the bytes away. A stream that closes early is not an error.</summary>

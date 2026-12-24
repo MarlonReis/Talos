@@ -19,7 +19,7 @@ public sealed class AssemblyTrace
         {
             if(assembly.IsDynamic || string.IsNullOrEmpty(assembly.Location)) continue;
             string? name=assembly.GetName().Name;
-            if(name is not ("TalosStep" or "TalosStep.Core" or "TalosStep.Gherkin" or "TalosStep.Lifecycle" or "TalosStep.Windows")) continue;
+            if(name is not ("TalosStep" or "TalosStep.Core" or "TalosStep.Gherkin" or "TalosStep.Lifecycle" or "TalosStep.Windows" or "TalosStep.MSTest")) continue;
             var path=Directory.GetFiles(Path.Combine(root,"src",name,"bin","Release"),name+".dll",SearchOption.AllDirectories)
                 .Single(p=>!p.Contains(Path.DirectorySeparatorChar+"ref"+Path.DirectorySeparatorChar,StringComparison.Ordinal));
             var built=SHA256.HashData(File.ReadAllBytes(path));

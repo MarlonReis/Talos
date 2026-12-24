@@ -1,0 +1,73 @@
+![TalosStep](https://raw.githubusercontent.com/MarlonReis/Talos/main/docs/assets/talosstep-logo.png)
+
+# TalosStep.MSTest
+
+**Every step verified.** Turns English Gherkin feature files into MSTest cases when the project is built, and attaches the evidence of an attempt to its test result.
+
+Part of the [TalosStep](https://www.nuget.org/packages/TalosStep.Windows) testing framework.
+
+## Install
+
+```powershell
+dotnet add package TalosStep.MSTest
+```
+
+Targets `net10.0`. It depends on `MSTest.TestFramework`, `TalosStep.Core` and `TalosStep.Gherkin`. To start from a complete project, use [TalosStep.Templates](https://www.nuget.org/packages/TalosStep.Templates).
+
+## Run every case
+
+Add a `.feature` file to the project. The next build writes one test class for each file and one test method for each scenario and example row. Every tag and case ID is a test category. One base class decides how a case runs:
+
+```cs
+using TalosStep.MSTest;
+
+public abstract class DesktopSuite : FeatureSuite
+{
+    protected override async Task RunCaseAsync(string file, string id)
+    {
+        var item = Load(file, id);
+        var plan = suite.BusinessCase(id);
+        await steps.Bind(item).RunAsync(plan, TestContext.CancellationToken);
+        var result = await plan.TryRunAsync(TestContext.CancellationToken);
+        MsTestEvidence.Attach(TestContext, result);
+        Assert.AreEqual(Outcome.Passed, result.Status);
+    }
+}
+```
+
+```xml
+<TalosStepSuiteBaseType>MyApp.Tests.DesktopSuite</TalosStepSuiteBaseType>
+```
+
+`MsTestEvidence.Attach` attaches only files that exist, that the manifest lists, that are in the folder of the attempt and whose content matches their extension.
+
+## Build properties
+
+| Property | Default | Meaning |
+|---|---|---|
+| `TalosStepGenerateSuites` | `true` | `false` turns the generator off |
+| `TalosStepEnableDefaultFeatures` | `true` | `false` stops the search for `*.feature` files. Add `TalosStepFeature` items yourself |
+| `TalosStepCopyFeatures` | `true` | Copies each feature file to `Features/` in the output folder, where `FeatureSuite.Load` reads it |
+| `TalosStepSuiteNamespace` | `$(RootNamespace)` | The namespace of the generated classes |
+| `TalosStepSuiteBaseType` | `global::TalosStep.MSTest.FeatureSuite` | The base class of the generated classes |
+| `TalosStepSuiteFile` | `obj/.../TalosStep.FeatureSuites.g.cs` | The generated file |
+| `TalosStepGeneratorPath` | inside the package | The generator to run |
+
+Two feature files cannot have the same name, because the class and the copy in `Features/` take it. The generator runs only when a feature file, a property or the generator changed.
+
+## Build errors
+
+A problem names the file, line and column, so an editor opens it at the right place: `C:\Tests\Login.feature(12,5): error TALOSSTEP001: Inconsistent step table.`
+
+| Code | Meaning |
+|---|---|
+| `TALOSSTEP000` | No test was generated, because of the problems listed before it |
+| `TALOSSTEP001` | A feature file is not valid |
+| `TALOSSTEP002` | A case ID, class or method is repeated, or there is no case |
+| `TALOSSTEP003` | A property is not valid |
+| `TALOSSTEP004` | The generator could not run |
+
+## Learn more
+
+- [Gherkin guide](https://github.com/MarlonReis/Talos#bdd)
+- [Issues](https://github.com/MarlonReis/Talos/issues)

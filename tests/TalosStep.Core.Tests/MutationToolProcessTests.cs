@@ -126,7 +126,7 @@ public sealed class MutationToolProcessTests
             var root = document.RootElement;
             Assert.AreEqual(4, root.GetProperty("catalogVersion").GetInt32());
             var modules = root.GetProperty("mutants").EnumerateArray().Select(m => m.GetProperty("module").GetString()).Distinct().Order().ToArray();
-            CollectionAssert.AreEqual(new[] { "TalosStep.Core", "TalosStep.Gherkin" }, modules);
+            CollectionAssert.AreEqual(new[] { "TalosStep.Core", "TalosStep.Gherkin", "TalosStep.MSTest" }, modules);
             Assert.IsTrue(root.GetProperty("rules").GetArrayLength() >= 7);
             var first = root.GetProperty("mutants")[0];
             foreach (string field in new[] { "id", "file", "line", "operator", "module", "alteration" })

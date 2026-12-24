@@ -2,7 +2,12 @@ using System.Diagnostics;
 using System.Globalization;
 using TalosStep.Mutation;
 
-const string usage = "dashboard <report-file> <mutation-summary.json> | inventory|probes|campaign|demo|self-check <output-directory> [limit] [--scope portable|full] [--previous <mutants.json>] [--justification <text-file>] [--resume] [--shard <part>/<parts>] [--join <folder>]";
+const string usage = "dashboard <report-file> <mutation-summary.json> | inventory|probes|campaign|demo|self-check <output-directory> [limit] [--scope portable|full] [--previous <mutants.json>] [--justification <text-file>] [--resume] [--shard <part>/<parts>] [--join <folder>] | assemblies <output-directory> --root <folder> --modules <names> --tests <test dll> [--except <classes>] [--workers <n>] [--minutes <n>] [--again <mutation-summary.json>] [--shard <part>/<parts>]";
+if (args.Length > 2 && args[0] == "assemblies")
+{
+    Reentrancy.Guard(Environment.GetEnvironmentVariable(Reentrancy.Variable));
+    return await new AssemblyCampaign(AssemblyOptions.Parse(args[2..]), Directory.CreateDirectory(Path.GetFullPath(args[1])).FullName).RunAsync();
+}
 if (args.Length < 2 || args[0] is not ("campaign" or "probes" or "inventory" or "demo" or "self-check" or "dashboard"))
     throw new ArgumentException(usage);
 var root = Environment.CurrentDirectory;

@@ -1,6 +1,5 @@
 using TalosStep.Gherkin;
 
-// A thin shell around SuiteGenerator. The logic lives in the tested production assembly.
-if(args.Length!=2) throw new ArgumentException("Expected a feature directory and an output file.");
-SuiteGenerator.WriteIfChanged(args[1],
-    SuiteGenerator.Generate(Directory.GetFiles(args[0],"*.feature"),"TalosStep.Integration","FeatureSuite"));
+// A thin shell around SuiteCommand. The logic lives in the tested production assembly.
+Console.OutputEncoding=System.Text.Encoding.UTF8;
+return SuiteCommand.Run(args,Console.Out);

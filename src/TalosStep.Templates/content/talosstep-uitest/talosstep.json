@@ -1,0 +1,12 @@
+{
+  "application": "APPLICATION_PATH",
+  "mainWindow": "WINDOW_TITLE",
+  //#if (videoOnFailure)
+  "video": "OnFailure",
+  //#endif
+  //#if (screenshotOnFailure)
+  "screenshotOnFailure": true
+  //#else
+  "screenshotOnFailure": false
+  //#endif
+}
