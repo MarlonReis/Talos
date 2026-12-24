@@ -18,7 +18,7 @@
 
 TalosStep is a C# framework for end-to-end tests of Windows applications. A test opens a WPF, WinForms or console program, acts on it like a user, checks the result and keeps masked screenshots and video when something goes wrong. When you need more, the same test can prepare the environment before the application starts and clean it up afterward, read its steps from an English Gherkin file and run under quality gates in CI.
 
-> **Status: 0.1.0, source preview.** The repository builds 16 projects. Six are libraries and one is a project template, and you can pack all seven locally. Every project builds on Windows, Linux and macOS; the desktop backend drives applications only on Windows. No public NuGet package exists and no release has been approved. The last measured revision passed 641 portable and 466 Windows tests with complete line, method, block and branch coverage on one Windows host. This checkout adds mutation tests, so the [test inventory](docs/test-inventory.json) now expects 731 portable and 516 Windows results. The portable suite passed on macOS. The current revision has not yet been run on Windows. See the [validation record](docs/validation.md) and the [acceptance matrix](docs/acceptance.md).
+> **Status: 0.2.0, source preview.** The repository builds 16 projects. Six are libraries and one is a project template, and you can pack all seven locally. Every project builds on Windows, Linux and macOS; the desktop backend drives applications only on Windows. NuGet.org has version 0.1.0 of five of the libraries. `TalosStep.MSTest` and the template are new in 0.2.0, which is not published yet. The last measured revision passed 641 portable and 466 Windows tests with complete line, method, block and branch coverage on one Windows host. This checkout adds mutation tests, so the [test inventory](docs/test-inventory.json) now expects 731 portable and 516 Windows results. The portable suite passed on macOS. The current revision has not yet been run on Windows. See the [validation record](docs/validation.md) and the [acceptance matrix](docs/acceptance.md).
 
 ## Visual Studio extension
 
@@ -1045,8 +1045,8 @@ Then publish:
 3. Tag the commit on `main` with the version you want to publish and push the tag:
 
 ```powershell
-git tag -a v0.1.0 -m "TalosStep 0.1.0"
-git push origin v0.1.0
+git tag -a v0.2.0 -m "TalosStep 0.2.0"
+git push origin v0.2.0
 ```
 
 The run stops if the tag is not a version such as `v1.2.3` or `v1.2.3-preview.1`, if the commit is not on `main`, or if a test or the clean consumer fails. Add required reviewers to the `nuget` environment in the repository settings to approve each release by hand. A version on NuGet.org cannot be replaced, only unlisted. The workflow does not run the mutation campaign or the other gates of the `release` mode.
