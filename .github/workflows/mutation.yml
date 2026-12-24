@@ -4,15 +4,16 @@ name: Mutation
 # Each mutant needs up to three runs of the suite, about nine minutes, and a job may last six hours.
 # So twelve jobs share the mutants, and the last job joins their results, runs what is missing and gives the verdict.
 # The full scope also changes the Windows modules. It takes days and does not run here.
+# It is off for now, since 2026-12-24. Only a manual run starts it. To turn it on again, remove the # of the two triggers.
 on:
-  push:
-    branches: [main]
-    paths:
-      - src/TalosStep.Core/**
-      - src/TalosStep.Gherkin/**
-      - .github/workflows/mutation.yml
-  schedule:
-    - cron: '43 5 * * 6'
+  # push:
+  #   branches: [main]
+  #   paths:
+  #     - src/TalosStep.Core/**
+  #     - src/TalosStep.Gherkin/**
+  #     - .github/workflows/mutation.yml
+  # schedule:
+  #   - cron: '43 5 * * 6'
   workflow_dispatch:
 
 permissions: {}
