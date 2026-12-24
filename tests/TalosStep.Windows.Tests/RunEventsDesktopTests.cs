@@ -41,6 +41,20 @@ public sealed class RunEventsDesktopTests
     }
 
     [TestMethod]
+    public async Task Run_AFixtureAndAScreenshot_StartWithoutALimit()
+    {
+        var observer = new RecordingObserver();
+        var origin = new StepOrigin("When", "Observe");
+        Command[] commands = [new(Operation.Fixture, "fixture", null, [], origin, _ => Task.CompletedTask), new(Operation.Screenshot, "window", null, [], origin), Display("#XmlPath")];
+        var result = await Executor(observer).ExecuteAsync(Attempt(), commands, TestContext.CancellationToken);
+        await observer.Finished.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken);
+        Assert.AreEqual(Outcome.Passed, result.Status, result.Error?.ToString());
+        CollectionAssert.AreEqual(
+            new TimeSpan?[] { null, null, TimeSpan.FromMilliseconds(1500) },
+            observer.Events.Where(e => e.Kind == RunEventKind.StepStarted).Select(e => e.Limit).ToArray());
+    }
+
+    [TestMethod]
     public async Task Run_AnObserverThatNeverReturns_DoesNotDelayTheAttempt()
     {
         using var gate = new ManualResetEventSlim();

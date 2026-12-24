@@ -131,7 +131,7 @@ internal sealed class EventPipe(string name)
             if(_closed) throw new IOException("The event channel is closed.");
             try
             {
-                _stream??=Connect(name);
+                if(_stream==null) _stream=Connect(name);
                 using var limit=new CancellationTokenSource(Patience);
                 _stream.WriteAsync(line,limit.Token).AsTask().GetAwaiter().GetResult();
             }
