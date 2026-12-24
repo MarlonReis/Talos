@@ -1531,7 +1531,7 @@ flowchart LR
 ### Known limitations
 
 - The last measured revision was built and tested on one shared Windows workstation. The current revision has not been run on Windows yet.
-- The desktop suite runs only on Windows. The Portable workflow builds every project and runs the portable suite on Ubuntu. macOS is off for now.
+- The desktop suite runs only on Windows. The Portable workflow builds every project and runs the portable suite on Ubuntu and macOS.
 - Off Windows, the coverage gate covers `TalosStep.Core`, `TalosStep.Gherkin` and `TalosStep.MSTest` only. `TalosStep` and `TalosStep.Lifecycle` are still measured by the Windows suite.
 - The official mutation campaign has not run over the framework, so there is no mutation score. See the macOS check in the [validation record](docs/validation.md).
 - UI tests drive the real desktop. Input from another program or person can corrupt a run. Use a dedicated session.
