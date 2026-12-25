@@ -1,6 +1,6 @@
 name: Mutation
 
-# Runs the official campaign for the portable modules, TalosStep.Core and TalosStep.Gherkin.
+# Runs the official campaign for the portable modules, TalosStep.Core, TalosStep.Gherkin and TalosStep.MSTest.
 # Each mutant needs up to three runs of the suite, about nine minutes, and a job may last six hours.
 # So twelve jobs share the mutants, and the last job joins their results, runs what is missing and gives the verdict.
 # The full scope also changes the Windows modules. It takes days and does not run here.
@@ -10,6 +10,7 @@ on:
     paths:
       - src/TalosStep.Core/**
       - src/TalosStep.Gherkin/**
+      - src/TalosStep.MSTest/**
       - .github/workflows/mutation.yml
   schedule:
     - cron: '43 5 * * 6'
@@ -30,7 +31,7 @@ jobs:
     uses: ./.github/workflows/badge.yml
     with:
       file: mutation.json
-      label: mutation (Core + Gherkin)
+      label: mutation (Core + Gherkin + MSTest)
       message: first run in progress
       color: lightgrey
       placeholder: true
@@ -225,6 +226,6 @@ jobs:
     uses: ./.github/workflows/badge.yml
     with:
       file: mutation.json
-      label: mutation (Core + Gherkin)
+      label: mutation (Core + Gherkin + MSTest)
       message: ${{ needs.result.outputs.message }}
       color: ${{ needs.result.outputs.color }}

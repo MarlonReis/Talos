@@ -5,7 +5,7 @@ namespace TalosStep.Quality;
 public static class Inventory
 {
     public static string[] Projects(string root) => new[] { "src", "tools", "tests", "examples" }
-        .Select(d => Path.Combine(root, d)).Where(Directory.Exists).SelectMany(d => Directory.GetFiles(d, "*.csproj", SearchOption.AllDirectories))
+        .SelectMany(d => Directory.GetFiles(Path.Combine(root, d), "*.csproj", SearchOption.AllDirectories))
         .Where(f => !f.Split(Path.DirectorySeparatorChar).Any(p => p is "bin" or "obj" or "content")).Order().ToArray();
 
     public static string[] Production(string root)

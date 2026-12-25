@@ -14,8 +14,5 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="TalosStep.Windows.Tests" />
-    <!-- The inspector of the Visual Studio extension searches with this code, so both always find the same control. -->
-    <InternalsVisibleTo Include="TalosStep.Ide.Inspector" />
-    <InternalsVisibleTo Include="TalosStep.Ide.Inspector.Tests" />
   </ItemGroup>
 </Project>
