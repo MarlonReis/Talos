@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "label": "mutation (Core + Gherkin)",
-  "message": "not measured, run failed",
-  "color": "red"
+  "message": "95.6% (306/320)",
+  "color": "green"
 }
