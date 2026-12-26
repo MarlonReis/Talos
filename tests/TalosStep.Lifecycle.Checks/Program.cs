@@ -29,6 +29,34 @@ internal static class Program
             Application.Run(form);
             return 0;
         }
+        if (args[0] == "host")
+        {
+            // A window with a part that belongs to another process, like an application with a web browser inside.
+            using var form = new Form { Name = "Host", Text = "Host", Width = 500, Height = 360 };
+            var outer = new Panel { Name = "Outer", Left = 20, Top = 20, Width = 300, Height = 260 };
+            var place = new Panel { Name = "Place", Left = 0, Top = 0, Width = 200, Height = 200, BackColor = System.Drawing.Color.White };
+            outer.Controls.Add(place);
+            outer.Controls.Add(new Button { Name = "Near", Text = "Near", Left = 210, Top = 10 });
+            form.Controls.Add(outer);
+            form.Controls.Add(new Button { Name = "Far", Text = "Far", Left = 340, Top = 20 });
+            form.Shown += (_, _) => System.Diagnostics.Process.Start(Environment.ProcessPath!, ["guest", place.Handle.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
+            Application.Run(form);
+            return 0;
+        }
+        if (args[0] == "guest")
+        {
+            nint place = nint.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture);
+            using var seen = new Guest(place) { Name = "Guest", Width = 150, Height = 150, BackColor = System.Drawing.Color.Red };
+            seen.Controls.Add(new Button { Name = "Inside", Text = "Inside", Left = 10, Top = 10 });
+            seen.Controls.Add(new TextBox { Name = "Far", Text = "typed", Left = 10, Top = 60 });
+            using var empty = new Guest(place) { Name = "Empty", Left = 180, Top = 180, Width = 0, Height = 0 };
+            using var hidden = new Guest(place) { Name = "Hidden", Left = 160, Width = 30, Height = 150, Visible = false };
+            seen.CreateControl();
+            empty.CreateControl();
+            _ = hidden.Handle;
+            Application.Run();
+            return 0;
+        }
         if (args[0] == "login")
         {
             // The first window closes, and some time later another one opens in the same process.
@@ -253,5 +281,19 @@ internal static class Program
             return 0;
         }
         finally { File.Delete(file); root.Delete(); }
+    }
+
+    /// <summary>A control inside a window of another process.</summary>
+    private sealed class Guest(nint place) : Panel
+    {
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var values = base.CreateParams;
+                values.Parent = place;
+                return values;
+            }
+        }
     }
 }

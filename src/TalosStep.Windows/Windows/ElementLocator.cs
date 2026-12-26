@@ -152,8 +152,9 @@ internal sealed class ElementLocator(Func<int?> pinnedProcess, Func<int, bool> a
     /// <param name="root">The window or panel to search.</param>
     /// <param name="locator">The controls to find.</param>
     /// <returns>The controls, with the nested ones.</returns>
-    internal IEnumerable<UI> Matches(UI root, Locator locator) => root.FindAll(TreeScope.Descendants, locator.ToCondition())
-        .Cast<UI>().Where(e => locator.Accepts(e.Current.Name, e.Current.AutomationId)).Where(e => WindowRules.IsUsable(e.Current.ProcessId, pinnedProcess(), () => e.Current.IsOffscreen));
+    internal IEnumerable<UI> Matches(UI root, Locator locator) => EmbeddedWindows
+        .FindAround(root, locator.ToCondition(), EmbeddedWindows.In(EmbeddedWindows.HandleOf(root), pinnedProcess().GetValueOrDefault()))
+        .Where(e => locator.Accepts(e.Current.Name, e.Current.AutomationId)).Where(e => WindowRules.IsUsable(e.Current.ProcessId, pinnedProcess(), () => e.Current.IsOffscreen));
 
     /// <summary>Walks the scopes of the locator from the main window and then looks for the control. The result is looked up anew every time.</summary>
     /// <param name="target">The control to find, with its scopes.</param>

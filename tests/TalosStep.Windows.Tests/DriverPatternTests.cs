@@ -293,4 +293,58 @@ public sealed class DriverPatternTests
         }
         finally { if (!process.HasExited) process.Kill(true); }
     }
+
+    /// <summary>Some applications show a web browser of another process inside their own window.</summary>
+    [TestMethod]
+    public async Task APartOfAnotherProcess_IsHiddenInThePictureAndNeverSearched()
+    {
+        using var process = Process.Start(new ProcessStartInfo(Fixture.Helper, "host") { UseShellExecute = false })!;
+        try
+        {
+            var settings = new Settings { Application = Fixture.Helper, MainWindow = "#Host", OpenTimeoutMs = 20000, PollMs = 50, EvidenceDirectory = Fixture.Evidence };
+            using var driver = new WindowDriver(settings, process.Id);
+            await Expect.SucceedsAsync(() => driver.OpenAsync(TimeProvider.System, TestContext.CancellationToken));
+            Task<Probe> Try(Operation operation, string selector, params Scope[] scopes) => Expect.SucceedsAsync(() => driver.TryAsync(
+                new Command(operation, selector, null, scopes, new StepOrigin("When", "step")), TestContext.CancellationToken).AsTask());
+
+            process.Refresh();
+            nint window = process.MainWindowHandle;
+            var until = DateTime.UtcNow.AddSeconds(20);
+            while (EmbeddedWindows.In(window, process.Id).Count < 2)
+            {
+                if (DateTime.UtcNow > until) Assert.Fail("The other process never appeared.");
+                await Task.Delay(50, TestContext.CancellationToken);
+            }
+            await Task.Delay(500, TestContext.CancellationToken);
+
+            Assert.HasCount(2, EmbeddedWindows.In(window, process.Id), "The hidden one and the controls of the guest are not listed.");
+            Assert.AreEqual(Probe.Complete, await Try(Operation.Display, "#Near"));
+            Assert.AreEqual(Probe.Complete, await Try(Operation.Display, "#Outer"));
+            Assert.AreEqual(Probe.Complete, await Try(Operation.Display, "#Near", new Scope("#Outer", false)));
+            Assert.AreEqual(Probe.Complete, await Try(Operation.Display, "#Far"), "The control with the same ID in the other process is not a second match.");
+            Assert.AreEqual(Probe.Complete, await Try(Operation.Missing, "#Inside"));
+
+            var frame = await Expect.SucceedsAsync(() => driver.CaptureAsync(
+                (handle, owner) => WindowCapture.Grab(handle, owner, [], new BlackoutMasker()), TestContext.CancellationToken));
+            int red = 0, black = 0;
+            for (int at = 0; at < frame.Bgra.Length; at += 4)
+            {
+                if (frame.Bgra[at] == 0 && frame.Bgra[at + 1] == 0 && frame.Bgra[at + 2] == 255) red++;
+                if (frame.Bgra[at] == 0 && frame.Bgra[at + 1] == 0 && frame.Bgra[at + 2] == 0) black++;
+            }
+            Assert.AreEqual(0, red, "Nothing of the other process may be seen.");
+            Assert.IsGreaterThanOrEqualTo(150 * 150, black);
+        }
+        finally { if (!process.HasExited) process.Kill(true); }
+    }
+
+    /// <summary>A control of WPF has no window of its own.</summary>
+    [TestMethod]
+    public async Task TheWindowOfAControl_IsTheOneThatDrawsIt()
+    {
+        using var app = await ControlsApp.OpenedAsync(TestContext.CancellationToken);
+        app.Process.Refresh();
+        Assert.AreEqual(app.Process.MainWindowHandle, EmbeddedWindows.HandleOf(app.Element("Name")));
+        Assert.IsEmpty(EmbeddedWindows.In(app.Process.MainWindowHandle, app.Process.Id));
+    }
 }

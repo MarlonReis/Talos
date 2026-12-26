@@ -18,7 +18,7 @@
 
 TalosStep is a C# framework for end-to-end tests of Windows applications. A test opens a WPF, WinForms or console program, acts on it like a user, checks the result and keeps masked screenshots and video when something goes wrong. When you need more, the same test can prepare the environment before the application starts and clean it up afterward, read its steps from an English Gherkin file and run under quality gates in CI.
 
-> **Status: 0.3.0, source preview.** The repository builds 16 projects. Six are libraries and one is a project template, and you can pack all seven locally. Every project builds on Windows, Linux and macOS; the desktop backend drives applications only on Windows. NuGet.org has the libraries and the template. The last measured revision passed 641 portable and 466 Windows tests with complete line, method, block and branch coverage on one Windows host. This checkout adds mutation tests, so the [test inventory](docs/test-inventory.json) now expects 756 portable and 524 Windows results. The portable suite passed on macOS. The release workflow runs both suites on Windows before it publishes a version. See the [validation record](docs/validation.md) and the [acceptance matrix](docs/acceptance.md).
+> **Status: 0.3.0, source preview.** The repository builds 16 projects. Six are libraries and one is a project template, and you can pack all seven locally. Every project builds on Windows, Linux and macOS; the desktop backend drives applications only on Windows. NuGet.org has the libraries and the template. The last measured revision passed 641 portable and 466 Windows tests with complete line, method, block and branch coverage on one Windows host. This checkout adds mutation tests, so the [test inventory](docs/test-inventory.json) now expects 756 portable and 526 Windows results. The portable suite passed on macOS. The release workflow runs both suites on Windows before it publishes a version. See the [validation record](docs/validation.md) and the [acceptance matrix](docs/acceptance.md).
 
 <a id="overview"></a>
 
@@ -1433,6 +1433,7 @@ An empty selection, a failed assertion and a missing required artifact fail the 
 | `EvidenceUnavailable: invalid recording` | The MP4 could not be reopened or decoded | Check codec support. `video.state` is `Unavailable` |
 | `EvidenceUnavailable: invalid capture target` | The window is minimized, hidden, closed or in another session | Keep the window restored in the test session |
 | `EvidenceUnavailable: window geometry changed` | The window moved during a read | Keep the window still while recording |
+| A part of the picture is black, such as a web browser inside the application | Another process owns that part. Its pixels are never kept and its controls are never used | Check the rest of the window |
 | `EvidenceUnavailable: protected element missing` | A `Mask` ID is not in the window | Fix the AutomationId |
 | Empty selection (exit code 8) | No case matched the category | Compare the discovered IDs with the filter |
 

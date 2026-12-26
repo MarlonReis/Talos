@@ -84,10 +84,22 @@ internal sealed class UiaWindowTarget(nint window,int pid,string[] declared) : I
         CaptureRules.EnsureSize(area);
         var found=new HashSet<string>(StringComparer.Ordinal);
         var result=new List<Rectangle>();
-        var root=UI.FromHandle(window);
-        foreach(UI control in root.FindAll(TreeScope.Subtree,Condition.TrueCondition))
+        // Nobody declared what may be seen in a window of another process, so all of it is hidden.
+        var embedded=EmbeddedWindows.In(window,pid);
+        result.AddRange(embedded.Select(other=>
         {
-            var properties=control.Current;
+            CaptureRules.GetWindowRect(other,out var part);
+            return Rectangle.Intersect(new Rectangle(Point.Empty,area.Size),Rectangle.FromLTRB(part.Left-r.Left,part.Top-r.Top,part.Right-r.Left,part.Bottom-r.Top));
+        }).Where(part=>part.Width*part.Height>0));
+        // One request brings all these facts. Asking a large window for each of them takes many seconds.
+        var facts=new CacheRequest();
+        foreach(var fact in new[] { UI.ProcessIdProperty,UI.AutomationIdProperty,UI.NameProperty,UI.IsPasswordProperty,UI.ControlTypeProperty,UI.BoundingRectangleProperty })
+            facts.Add(fact);
+        using var active=facts.Activate();
+        var root=UI.FromHandle(window);
+        foreach(UI control in EmbeddedWindows.FindAround(root,Condition.TrueCondition,embedded).Prepend(root))
+        {
+            var properties=control.Cached;
             CaptureRules.EnsureOwner(properties.ProcessId,pid);
             string id=properties.AutomationId;
             bool protect=declared.Contains(id);
