@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "label": "mutation (Core + Gherkin)",
-  "message": "96.2% (308/320)",
-  "color": "green"
+  "label": "mutation (Core + Gherkin + MSTest)",
+  "message": "100% (319/319)",
+  "color": "brightgreen"
 }
