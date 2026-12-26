@@ -157,6 +157,8 @@ internal sealed class WindowDriver : IUiDriver,IDisposable
     {
         CheckHealth();
         Desktop.AssertInteractive();
+        // The old window may already be closed, so it is not checked. The search stays inside the pinned process.
+        if(cmd.Operation==Operation.Window) return SwitchTo(cmd.Selector);
         ValidateWindow(_hwnd);
         var found=_locator.Resolve(Locator.From(cmd),_hwnd);
         _capture=found.CaptureWindow;
@@ -177,6 +179,17 @@ internal sealed class WindowDriver : IUiDriver,IDisposable
         token.ThrowIfCancellationRequested();
         markSent();
         prepared.Send!();
+        return Probe.Complete;
+    }
+
+    /// <summary>Looks once for another window of the process and makes it the main window.</summary>
+    /// <param name="selector">The title or automation ID of the window.</param>
+    /// <returns>Retry while there is no such window.</returns>
+    private Probe SwitchTo(string selector)
+    {
+        var window=_locator.Top(Locator.For(selector),false,_hwnd);
+        if(window==null) return Probe.Retry;
+        _capture=_hwnd=window.Current.NativeWindowHandle;
         return Probe.Complete;
     }
 

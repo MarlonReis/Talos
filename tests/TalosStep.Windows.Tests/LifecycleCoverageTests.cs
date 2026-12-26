@@ -598,6 +598,28 @@ public sealed class LifecycleCoverageTests
     }
 
     [TestMethod]
+    public async Task AllowForcedExit_WithAWindowThatIgnoresTheCloseRequest_PassesAndStillReportsIt()
+    {
+        string title = "Stubborn " + Guid.NewGuid().ToString("N");
+        var events = new List<LifecycleEvent>();
+        var plan = ApplicationLifecycle.Configure().Timeouts(Long, Long, TimeSpan.FromMilliseconds(800)).AllowForcedExit().Build();
+        await plan.RunAsync(Helper, ["stubborn", title],
+            test: (id, token) => WaitForWindowAsync(id, token), cancellationToken: TestContext.CancellationToken, onEvent: events.Add);
+        Assert.AreEqual("ForcedExit", events[^1].State);
+    }
+
+    [TestMethod]
+    public async Task AllowForcedExit_WithAFailedTest_KeepsTheFailure()
+    {
+        string title = "Stubborn " + Guid.NewGuid().ToString("N");
+        var plan = ApplicationLifecycle.Configure().Timeouts(Long, Long, TimeSpan.FromMilliseconds(800)).AllowForcedExit().Build();
+        var failure = await Assert.ThrowsExactlyAsync<InvalidDataException>(() => plan.RunAsync(Helper, ["stubborn", title],
+            test: async (id, token) => { await WaitForWindowAsync(id, token); throw new InvalidDataException("the test"); },
+            cancellationToken: TestContext.CancellationToken));
+        Assert.IsNull(failure.Data["SecondaryErrors"]);
+    }
+
+    [TestMethod]
     public async Task AProcessThatExitsWhileBeingTerminatedIsNotForced()
     {
         var events = new List<LifecycleEvent>();

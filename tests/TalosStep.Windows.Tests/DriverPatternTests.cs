@@ -263,4 +263,34 @@ public sealed class DriverPatternTests
         }
         finally { if (!process.HasExited) process.Kill(true); }
     }
+
+    [TestMethod]
+    public async Task SwitchToWindow_AfterTheFirstWindowClosed_ContinuesInTheNewOne()
+    {
+        using var process = Process.Start(new ProcessStartInfo(Fixture.Helper, "login") { UseShellExecute = false })!;
+        try
+        {
+            var settings = new Settings { Application = Fixture.Helper, MainWindow = "#LoginForm", OpenTimeoutMs = 20000, PollMs = 50, EvidenceDirectory = Fixture.Evidence };
+            using var driver = new WindowDriver(settings, process.Id);
+            await Expect.SucceedsAsync(() => driver.OpenAsync(TimeProvider.System, TestContext.CancellationToken));
+            Task<Probe> Try(Operation operation, string selector) => Expect.SucceedsAsync(() => driver.TryAsync(
+                new Command(operation, selector, null, [], new StepOrigin("When", "step")), TestContext.CancellationToken).AsTask());
+
+            Assert.AreEqual(Probe.Retry, await Try(Operation.Window, "#MainForm"));
+            Assert.AreEqual(Probe.Complete, await Try(Operation.Display, "#Enter"), "A window that was not found changes nothing.");
+            Assert.AreEqual(Probe.Complete, await Try(Operation.Click, "#Enter"));
+
+            var until = DateTime.UtcNow.AddSeconds(10);
+            while (await Try(Operation.Window, "#MainForm") != Probe.Complete)
+            {
+                if (DateTime.UtcNow > until) Assert.Fail("The new window was never found.");
+                await Task.Delay(50, TestContext.CancellationToken);
+            }
+
+            Assert.AreEqual(Probe.Complete, await Try(Operation.Display, "Welcome"));
+            process.Refresh();
+            Assert.AreEqual(process.MainWindowHandle, await driver.CaptureAsync((window, _) => window, TestContext.CancellationToken));
+        }
+        finally { if (!process.HasExited) process.Kill(true); }
+    }
 }

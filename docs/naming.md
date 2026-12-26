@@ -21,7 +21,7 @@ Use English for every framework-owned name and message, from private fields to p
 | Responsibility | Method names |
 |---|---|
 | Configure a suite | `Talos.Configure`, `Talos.Application`, `Application`, `MainWindow`, `StepTimeout`, `Evidence`, `WithLifecycle`, `Build` |
-| Scope a target | `Talos.Window`, `Talos.AttachToWindow`, `Within`, `InDialog` |
+| Scope a target | `Talos.Window`, `Talos.AttachToWindow`, `Within`, `InDialog`, `SwitchToWindow` |
 | Structure and run a scenario | `Scenario`, `Given`, `When`, `Then`, `And`, `But`, `RunAsync` |
 | Interact with controls | `Fill`, `Click`, `Select`, `SetChecked`, `Scroll` |
 | Check outcomes | `ShouldDisplay`, `ShouldNotDisplay`, `ShouldBeEnabled`, `ShouldHaveValue` |

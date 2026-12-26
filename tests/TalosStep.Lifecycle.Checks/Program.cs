@@ -29,6 +29,26 @@ internal static class Program
             Application.Run(form);
             return 0;
         }
+        if (args[0] == "login")
+        {
+            // The first window closes, and some time later another one opens in the same process.
+            using var delay = new System.Windows.Forms.Timer { Interval = 500 };
+            var login = new Form { Name = "LoginForm", Text = "Login", Width = 350, Height = 150 };
+            var enter = new Button { Name = "Enter", Text = "Enter", Dock = DockStyle.Top };
+            enter.Click += (_, _) => { login.Close(); delay.Start(); };
+            login.Controls.Add(enter);
+            delay.Tick += (_, _) =>
+            {
+                delay.Stop();
+                var main = new Form { Name = "MainForm", Text = "Main", Width = 400, Height = 200 };
+                main.Controls.Add(new Label { Name = "Welcome", Text = "Welcome", Dock = DockStyle.Top });
+                main.FormClosed += (_, _) => Application.ExitThread();
+                main.Show();
+            };
+            login.Show();
+            Application.Run();
+            return 0;
+        }
         if (args[0] == "controls") return WinFormsProof.Run();
         if (args[0] == "window")
         {

@@ -82,6 +82,8 @@ public sealed class ApplicationLifecycle
     /// <summary>The paths of the applications that this plan is running now.</summary>
     private readonly ConcurrentDictionary<string, byte> _running = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>True when an application that ignores the close request does not fail the attempt.</summary>
+    internal bool AcceptsForcedExit { get; init; }
     /// <summary>Tells whether a process has really exited. Tests replace it to reproduce an exit that cannot be confirmed.</summary>
     internal Func<Process,bool> ConfirmExit { get; init; } = process => process.HasExited;
     // Replaceable so shutdown races can be reproduced deterministically in tests.
@@ -369,7 +371,10 @@ public sealed class ApplicationLifecycle
                     exitConfirmed = ConfirmExit(app.Process);
                     if (!exitConfirmed) throw new TimeoutException("ProcessExitUnconfirmed");
                     Emit("Application", 1, forced ? "ForcedExit" : "Exited", timestamp, app.Identity, app.Process.ExitCode, target.FilePath);
-                    if (forced) errors.Record(new InvalidOperationException("ApplicationForcedExit"));
+                    if (forced)
+                    {
+                        if (!AcceptsForcedExit) errors.Record(new InvalidOperationException("ApplicationForcedExit"));
+                    }
                     else if (!errors.HasPrimary && app.Process.ExitCode != (capture?.ExpectedExitCode ?? 0))
                         errors.Record(new InvalidOperationException($"ApplicationFailed (exit code {app.Process.ExitCode})."));
                 }

@@ -29,6 +29,8 @@ public enum Operation
     Screenshot,
     /// <summary>Runs a callback of the test instead of touching the screen. The callback is <see cref="Command.Fixture"/>.</summary>
     Fixture,
+    /// <summary>Waits for another top-level window of the application and makes it the main window. The selector names the window.</summary>
+    Window,
 }
 
 /// <summary>How an attempt ended. <see cref="OutcomeMap"/> derives it from the first failure.</summary>

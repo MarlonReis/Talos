@@ -73,6 +73,7 @@ await suite.Scenario("XML-001", "Accept a valid XML document")
 |---|---|
 | Two controls with the same name | `Within("Address", panel => panel.Click("Save"))` |
 | A dialog opened by the window | `InDialog("Confirmation", dialog => dialog.Click("Yes"))` |
+| A window that replaces the first one, for example after a login | `Click("#Enter").SwitchToWindow("#MainForm")` |
 | A program that is already running | `Talos.AttachToWindow("Registration")`. It is never closed by the test |
 | A splash screen before the real window | `ReadyWhen("#XmlPath")` |
 | Command-line arguments | `Arguments("--registration")` |

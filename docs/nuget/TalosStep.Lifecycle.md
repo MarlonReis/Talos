@@ -61,6 +61,7 @@ Files are checked and processes start only when `RunAsync` runs. Use absolute pa
 | `Start(filePath, params args)` | Launches an owned dependency, followed by one readiness rule |
 | `AfterExit(teardown => ...)` | Registers ordered post-exit commands |
 | `Timeouts(attemptTimeout, commandTimeout, shutdownTimeout)` | Defaults 120, 30 and 15 seconds |
+| `AllowForcedExit()` | An application that ignores the close request does not fail the attempt |
 | `UseBash(path)` | Allows `.sh` commands with an interpreter you authorized. None is bundled |
 | `Build()` | Freezes the plan without starting a process |
 | `RunAsync(applicationPath, arguments, test, cancellationToken, onEvent)` | Runs once per call. Without a `test` callback the target must exit on its own |
@@ -81,7 +82,7 @@ Files are checked and processes start only when `RunAsync` runs. Use absolute pa
 | A dependency exits before it is ready | `DependencyExited (PID n, exit code c)` |
 | A dependency never becomes ready | `DependencyTimeout` |
 | The application exits with an unexpected code | `ApplicationFailed (exit code c)`. After-exit commands still run |
-| The application ignores the close request | `ApplicationForcedExit` |
+| The application ignores the close request | `ApplicationForcedExit`, unless `AllowForcedExit()` was called |
 | The exit cannot be confirmed | `ProcessExitUnconfirmed`. After-exit commands are skipped |
 
 ## Learn more
