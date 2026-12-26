@@ -34,27 +34,20 @@ internal sealed record Unit(string Name, string Folder, CSharpCompilation Model)
 internal static class Discovery
 {
     public static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
-    /// <param name="only">Loads only these modules. Without it, every module of src that has an assembly.</param>
-    public static IEnumerable<Unit> Load(string root, string[]? only = null)
+    public static IEnumerable<Unit> Load(string root)
     {
         using var kinds = JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"production.json")));
         foreach (string dir in Directory.GetDirectories(Path.Combine(root,"src")).Order())
         {
-            if (only != null && !only.Contains(Path.GetFileName(dir))) continue;
             // A template package has no assembly, so it has no code to change.
             if (kinds.RootElement.TryGetProperty(Path.GetFileName(dir),out var kind) && kind.GetString()=="template") continue;
             var referencesFile = Directory.GetFiles(Path.Combine(dir,"obj","Release"),"talos.references",SearchOption.AllDirectories).Single();
             var references = File.ReadLines(referencesFile).Where(File.Exists).Distinct().Select(p => MetadataReference.CreateFromFile(p));
             var files = File.ReadLines(Path.Combine(Path.GetDirectoryName(referencesFile)!,"talos.sources"));
-            // Code of a source generator is not in the list. A project that saves it has it in this folder.
-            var generated = Path.Combine(Path.GetDirectoryName(referencesFile)!,"generated");
-            if (Directory.Exists(generated)) files = files.Concat(Directory.GetFiles(generated,"*.cs",SearchOption.AllDirectories));
             var trees = files.Where(File.Exists).Distinct().Select(path => CSharpSyntaxTree.ParseText(
-                File.ReadAllText(path), new CSharpParseOptions(preprocessorSymbols:["TRACE","NET","NET10_0","WINDOWS"]), path, System.Text.Encoding.UTF8)).ToArray();
+                File.ReadAllText(path), new CSharpParseOptions(preprocessorSymbols:["TRACE","NET","NET10_0","WINDOWS"]), path));
             var name = Path.GetFileName(dir);
-            var compilation = CSharpCompilation.Create(name, trees,references,new CSharpCompilationOptions(
-                trees.Any(t => t.GetRoot().ChildNodes().OfType<GlobalStatementSyntax>().Any()) ? OutputKind.ConsoleApplication : OutputKind.DynamicallyLinkedLibrary,
-                allowUnsafe:true, optimizationLevel: OptimizationLevel.Release, deterministic: true));
+            var compilation = CSharpCompilation.Create(name, trees,references,new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,allowUnsafe:true));
             var errors = compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).Take(4).ToArray();
             if (errors.Length!=0) throw new InvalidOperationException(string.Join(Environment.NewLine,errors.Select(d => d.ToString())));
             yield return new Unit(name,dir,compilation);

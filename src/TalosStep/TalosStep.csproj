@@ -15,9 +15,5 @@
     <InternalsVisibleTo Include="TalosStep.Windows" />
     <InternalsVisibleTo Include="TalosStep.Windows.Tests" />
     <InternalsVisibleTo Include="TalosStep.Core.Tests" />
-    <!-- The settings editor shows the rules of SettingFields. It is a name only: nothing here references the editor. -->
-    <InternalsVisibleTo Include="TalosStep.Ide.Engine" />
-    <InternalsVisibleTo Include="TalosStep.Ide.Engine.Tests" />
-    <InternalsVisibleTo Include="TalosStep.Ide.Inspector" />
   </ItemGroup>
 </Project>

@@ -25,7 +25,9 @@ public sealed class SuiteCommandTests
         public (int Exit, string[] Lines) Request(params string[] lines)
         {
             using var log = new StringWriter();
-            int exit = SuiteCommand.Run([Write("suites.request", string.Join("\n", lines))], log);
+            string request = Write("suites.request", string.Join("\n", lines));
+            // The build shows only what the command reports, so an exception is never an answer.
+            int exit = Expect.Succeeds(() => SuiteCommand.Run([request], log));
             return (exit, log.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries));
         }
 
@@ -125,7 +127,7 @@ public sealed class SuiteCommandTests
         foreach (string[] args in new string[][] { [], ["a", "b"], [Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))] })
         {
             using var log = new StringWriter();
-            Assert.AreEqual(2, SuiteCommand.Run(args, log));
+            Assert.AreEqual(2, Expect.Succeeds(() => SuiteCommand.Run(args, log)));
             Assert.AreEqual("TalosStep.Generator : error TALOSSTEP003: Expected the path of a request file.", log.ToString().TrimEnd());
         }
     }

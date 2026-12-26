@@ -247,12 +247,17 @@ jobs:
           name: packages
           path: packages
 
+      # A release that already exists, from the web page or an earlier run, only receives the packages.
       - name: Create release
         run: |
           options=(--verify-tag --generate-notes)
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then options+=(--prerelease); fi
           mapfile -t files < <(find packages -type f -name '*.nupkg')
-          gh release create "$GITHUB_REF_NAME" "${files[@]}" "${options[@]}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" "${options[@]}"
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

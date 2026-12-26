@@ -1,6 +1,6 @@
 name: Mutation
 
-# Runs the official campaign for the portable modules, TalosStep.Core and TalosStep.Gherkin.
+# Runs the official campaign for the portable modules, TalosStep.Core, TalosStep.Gherkin and TalosStep.MSTest.
 # Each mutant needs up to three runs of the suite, about nine minutes, and a job may last six hours.
 # So twelve jobs share the mutants, and the last job joins their results, runs what is missing and gives the verdict.
 # The full scope also changes the Windows modules. It takes days and does not run here.
@@ -10,6 +10,7 @@ on:
     paths:
       - src/TalosStep.Core/**
       - src/TalosStep.Gherkin/**
+      - src/TalosStep.MSTest/**
       - .github/workflows/mutation.yml
   schedule:
     - cron: '43 5 * * 6'
@@ -30,7 +31,7 @@ jobs:
     uses: ./.github/workflows/badge.yml
     with:
       file: mutation.json
-      label: mutation (Core + Gherkin)
+      label: mutation (Core + Gherkin + MSTest)
       message: first run in progress
       color: lightgrey
       placeholder: true
@@ -135,6 +136,19 @@ jobs:
         env:
           BUILD_SOURCEVERSION: ${{ github.sha }}
 
+      # GitHub shows at most ten annotations per step. The log and the uploaded report have every mutant.
+      - name: List the mutants that were not killed
+        if: ${{ failure() && hashFiles('campaign/mutation-summary.json') != '' }}
+        shell: pwsh
+        run: |
+          $left = (Get-Content campaign/mutation-summary.json -Raw | ConvertFrom-Json).results | Where-Object outcome -ne 'Killed'
+          Write-Output "Mutants that were not killed: $(@($left).Count)"
+          foreach ($mutant in $left) { Write-Output "$($mutant.outcome) $($mutant.sourceFile):$($mutant.line) $($mutant.alteration)" }
+          for ($start = 0; $start -lt @($left).Count; $start += 5) {
+            $lines = @($left)[$start..($start + 4)] | Where-Object { $_ } | ForEach-Object { "$($_.outcome) $($_.sourceFile):$($_.line) $($_.alteration)" }
+            Write-Output "::error title=Mutants that were not killed::$(($lines -join '%0A') -replace '%(?!0A)', '%25')"
+          }
+
       # The same results in the public report schema, for the Stryker dashboard. Only a complete campaign has one.
       - name: Write the dashboard report
         if: ${{ !cancelled() && hashFiles('campaign/mutation-summary.json') != '' }}
@@ -225,6 +239,6 @@ jobs:
     uses: ./.github/workflows/badge.yml
     with:
       file: mutation.json
-      label: mutation (Core + Gherkin)
+      label: mutation (Core + Gherkin + MSTest)
       message: ${{ needs.result.outputs.message }}
       color: ${{ needs.result.outputs.color }}

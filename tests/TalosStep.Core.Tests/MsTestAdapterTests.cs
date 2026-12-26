@@ -41,7 +41,7 @@ public sealed class MsTestAdapterTests
     {
         var context = new RecordingContext();
         var suite = new ProbeSuite { TestContext = context };
-        await suite.Run("XmlValidation.feature", "XML-003");
+        await Expect.SucceedsAsync(() => suite.Run("XmlValidation.feature", "XML-003"));
         Assert.AreEqual(("XmlValidation.feature", "XML-003"), suite.Seen);
         Assert.AreSame(context, suite.TestContext);
     }
@@ -73,7 +73,7 @@ public sealed class MsTestAdapterTests
             string[] listed = [.. files.Keys, "missing.png", "good.png", "manifest.json", "../" + Path.GetFileName(outside)];
             File.WriteAllText(manifest, System.Text.Json.JsonSerializer.Serialize(new { files = listed.Cast<object>().Append(5) }));
             var context = new RecordingContext();
-            var attached = MsTestEvidence.Attach(context, ResultOf(manifest));
+            var attached = Expect.Succeeds(() => MsTestEvidence.Attach(context, ResultOf(manifest)));
             CollectionAssert.AreEqual(new[] { "manifest.json", "good.png", "real.mp4", "steps.jsonl" }, attached.Select(Path.GetFileName).ToArray());
             CollectionAssert.AreEqual(attached.ToArray(), context.Attached);
         }
@@ -95,9 +95,9 @@ public sealed class MsTestAdapterTests
         try
         {
             string manifest = Path.Combine(folder, "manifest.json");
-            Assert.AreEqual(0, MsTestEvidence.ValidFiles(ResultOf(null)).Count);
+            Assert.AreEqual(0, Expect.Succeeds(() => MsTestEvidence.ValidFiles(ResultOf(null))).Count);
             if (content != null) File.WriteAllText(manifest, content);
-            Assert.AreEqual(expected, MsTestEvidence.ValidFiles(ResultOf(manifest)).Count);
+            Assert.AreEqual(expected, Expect.Succeeds(() => MsTestEvidence.ValidFiles(ResultOf(manifest))).Count);
         }
         finally { Directory.Delete(folder, true); }
     }

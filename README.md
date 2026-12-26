@@ -18,11 +18,7 @@
 
 TalosStep is a C# framework for end-to-end tests of Windows applications. A test opens a WPF, WinForms or console program, acts on it like a user, checks the result and keeps masked screenshots and video when something goes wrong. When you need more, the same test can prepare the environment before the application starts and clean it up afterward, read its steps from an English Gherkin file and run under quality gates in CI.
 
-> **Status: 0.2.0, source preview.** The repository builds 16 projects. Six are libraries and one is a project template, and you can pack all seven locally. Every project builds on Windows, Linux and macOS; the desktop backend drives applications only on Windows. NuGet.org has version 0.1.0 of five of the libraries. `TalosStep.MSTest` and the template are new in 0.2.0, which is not published yet. The last measured revision passed 641 portable and 466 Windows tests with complete line, method, block and branch coverage on one Windows host. This checkout adds mutation tests, so the [test inventory](docs/test-inventory.json) now expects 731 portable and 516 Windows results. The portable suite passed on macOS. The current revision has not yet been run on Windows. See the [validation record](docs/validation.md) and the [acceptance matrix](docs/acceptance.md).
-
-## Visual Studio extension
-
-The repository [TalosPluginVisualStudio](https://github.com/MarlonReis/TalosPluginVisualStudio) has an extension for Visual Studio 2022 and 2026: a Gherkin editor, a case explorer, the live run, the evidence of a failure, a screen inspector and a test recorder. It is a preview that is not published yet.
+> **Status: 0.2.0, source preview.** The repository builds 16 projects. Six are libraries and one is a project template, and you can pack all seven locally. Every project builds on Windows, Linux and macOS; the desktop backend drives applications only on Windows. NuGet.org has version 0.1.0 of five of the libraries. `TalosStep.MSTest` and the template are new in 0.2.0, which is not published yet. The last measured revision passed 641 portable and 466 Windows tests with complete line, method, block and branch coverage on one Windows host. This checkout adds mutation tests, so the [test inventory](docs/test-inventory.json) now expects 754 portable and 521 Windows results. The portable suite passed on macOS. The current revision has not yet been run on Windows. See the [validation record](docs/validation.md) and the [acceptance matrix](docs/acceptance.md).
 
 <a id="overview"></a>
 
