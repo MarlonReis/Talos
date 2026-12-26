@@ -172,7 +172,8 @@ internal sealed class RunNotifier
     /// <returns>A task that ends after the last event.</returns>
     private async Task DeliverAsync(IRunObserver observer, ChannelReader<RunEvent> events)
     {
-        await foreach (var value in events.ReadAllAsync().ConfigureAwait(false))
+        // Task.Run started this method, so there is no caller context to leave.
+        await foreach (var value in events.ReadAllAsync())
         {
             try { observer.Observe(value); }
             // An observer only watches, so its failure must not reach the test. The count shows that it happened.
