@@ -336,6 +336,8 @@ public sealed class LifecycleBuilder
     private TimeSpan _commandTimeout = TimeSpan.FromSeconds(30);
     /// <summary>The time to close each process.</summary>
     private TimeSpan _shutdownTimeout = TimeSpan.FromSeconds(15);
+    /// <summary>True when ending the application by force does not fail the attempt.</summary>
+    private bool _acceptsForcedExit;
 
     /// <summary>Creates a builder with no steps and the default limits.</summary>
     internal LifecycleBuilder() { }
@@ -386,6 +388,28 @@ public sealed class LifecycleBuilder
         return this;
     }
 
+    /// <summary>Lets an attempt pass when the application ignores the close request and is ended by force.</summary>
+    /// <returns>This builder, so calls can be chained.</returns>
+    /// <remarks>
+    /// <para>
+    /// Without it, such an attempt fails with <c>ApplicationForcedExit</c>. The event still says <c>ForcedExit</c>. A failure of the test, or an
+    /// exit that cannot be confirmed, still fails the attempt.
+    /// </para>
+    /// <para><b>Tip:</b> Use it for an application that asks a question before it closes. First try a longer <c>shutdownTimeout</c> in
+    /// <see cref="Timeouts"/>.</para>
+    /// </remarks>
+    /// <example>
+    /// Test an application that asks before it closes.
+    /// <code language="csharp">
+    /// var lifecycle = ApplicationLifecycle.Configure().AllowForcedExit().Build();
+    /// </code>
+    /// </example>
+    public LifecycleBuilder AllowForcedExit()
+    {
+        _acceptsForcedExit = true;
+        return this;
+    }
+
     /// <summary>Adds steps that run before the application starts. If one of them fails, the application never starts.</summary>
     /// <param name="configure">Adds the steps and returns the builder that it received. It runs at once.</param>
     /// <returns>This builder, so calls can be chained. A second call adds more steps after the first ones.</returns>
@@ -424,5 +448,5 @@ public sealed class LifecycleBuilder
     /// <summary>Creates the plan. It starts nothing and reads no file.</summary>
     /// <returns>A plan that never changes and can run several times.</returns>
     public ApplicationLifecycle Build() => new(_beforeLaunch.ToArray(), _afterExit.ToArray(),
-        _bash, _attemptTimeout, _commandTimeout, _shutdownTimeout);
+        _bash, _attemptTimeout, _commandTimeout, _shutdownTimeout) { AcceptsForcedExit = _acceptsForcedExit };
 }

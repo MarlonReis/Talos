@@ -142,6 +142,30 @@ public interface IActions<T>
     /// </example>
     T InDialog(string title,Action<IUiActions> action);
 
+    /// <summary>Waits for another window of the same application and makes it the main window of the next commands.</summary>
+    /// <param name="window">The exact title of the window, or its <c>#automationId</c>.</param>
+    /// <returns>The same object, now in the new window.</returns>
+    /// <exception cref="ArgumentException"><paramref name="window"/> is blank.</exception>
+    /// <exception cref="InvalidOperationException">The plan already ran, or the call is inside <c>Within</c> or <c>InDialog</c>.</exception>
+    /// <remarks>
+    /// <para>
+    /// The old window may close before the new one opens. The step waits, up to the step limit, for a visible window of the process under test.
+    /// A window of another process is never used.
+    /// </para>
+    /// <para><b>Tip:</b> Use it after a login. For a notice that the current window opened, use <see cref="InDialog"/>.</para>
+    /// </remarks>
+    /// <example>
+    /// Continue in the window that opens after the login.
+    /// <code language="csharp">
+    /// await Talos.Window("Login")
+    ///     .Click("#Enter")
+    ///     .SwitchToWindow("#MainForm")
+    ///     .ShouldDisplay("Welcome")
+    ///     .RunAsync();
+    /// </code>
+    /// </example>
+    T SwitchToWindow(string window);
+
     /// <summary>Saves a picture of the test window at this point, with the protected controls hidden.</summary>
     /// <param name="name">
     /// The name of the picture, used once in each attempt. The file is <c>shot-{name}.png</c>. See <see cref="AttemptId.Validate"/> for
@@ -498,6 +522,9 @@ internal abstract class Commands<T>(Plan plan,StepOrigin source,Scope[] parents)
     public T Within(string panel,Action<IUiActions> action)=>Group(panel,false,action);
     /// <inheritdoc/>
     public T InDialog(string title,Action<IUiActions> action)=>Group(title,true,action);
+    /// <inheritdoc/>
+    public T SwitchToWindow(string window)=>parents.Length==0
+        ? Add(Operation.Window,window) : throw new InvalidOperationException("Call SwitchToWindow outside a panel or dialog.");
     /// <inheritdoc/>
     public T CaptureScreenshot(string name)=>Add(Operation.Screenshot,AttemptId.Validate(name));
     /// <inheritdoc/>

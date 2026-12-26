@@ -18,7 +18,7 @@
 
 TalosStep is a C# framework for end-to-end tests of Windows applications. A test opens a WPF, WinForms or console program, acts on it like a user, checks the result and keeps masked screenshots and video when something goes wrong. When you need more, the same test can prepare the environment before the application starts and clean it up afterward, read its steps from an English Gherkin file and run under quality gates in CI.
 
-> **Status: 0.2.0, source preview.** The repository builds 16 projects. Six are libraries and one is a project template, and you can pack all seven locally. Every project builds on Windows, Linux and macOS; the desktop backend drives applications only on Windows. NuGet.org has version 0.1.0 of five of the libraries. `TalosStep.MSTest` and the template are new in 0.2.0, which is not published yet. The last measured revision passed 641 portable and 466 Windows tests with complete line, method, block and branch coverage on one Windows host. This checkout adds mutation tests, so the [test inventory](docs/test-inventory.json) now expects 754 portable and 521 Windows results. The portable suite passed on macOS. The current revision has not yet been run on Windows. See the [validation record](docs/validation.md) and the [acceptance matrix](docs/acceptance.md).
+> **Status: 0.3.0, source preview.** The repository builds 16 projects. Six are libraries and one is a project template, and you can pack all seven locally. Every project builds on Windows, Linux and macOS; the desktop backend drives applications only on Windows. NuGet.org has the libraries and the template. The last measured revision passed 641 portable and 466 Windows tests with complete line, method, block and branch coverage on one Windows host. This checkout adds mutation tests, so the [test inventory](docs/test-inventory.json) now expects 756 portable and 524 Windows results. The portable suite passed on macOS. The release workflow runs both suites on Windows before it publishes a version. See the [validation record](docs/validation.md) and the [acceptance matrix](docs/acceptance.md).
 
 <a id="overview"></a>
 
@@ -349,12 +349,13 @@ Every timeout must be positive and at most 24 hours. An explicit path given to `
 
 ## Level 5. Handle harder screens
 
-Real applications have repeated buttons, confirmation dialogs and windows that are already open. Three tools cover them:
+Real applications have repeated buttons, confirmation dialogs and windows that are already open. These tools cover them:
 
 | Situation | Use |
 |---|---|
 | Two controls with the same name | `Within("Address", panel => panel.Click("Save"))` searches only inside that panel |
 | A dialog opened by the window | `InDialog("Confirmation", dialog => dialog.Click("Yes"))` |
+| A window that replaces the first one, for example after a login | `Click("#Enter").SwitchToWindow("#MainForm")` |
 | A program that is already running | `Talos.AttachToWindow("Registration")`. It is never closed by the test |
 | A splash screen before the real window | `ReadyWhen("#XmlPath")`: the window counts only once that control exists |
 | Extra command-line arguments | `Arguments("--registration")`, one argument per value |
@@ -742,7 +743,7 @@ The first failure stays the cause. Later errors are in `Exception.Data["Secondar
 | A dependency exits before it is ready | `DependencyExited (PID n, exit code c)` |
 | A dependency never becomes ready | `DependencyTimeout`. The dependency is released |
 | The application exits with an unexpected code | `ApplicationFailed (exit code c)`. After-exit commands still run |
-| The application ignores the close request | It is ended by force and the attempt fails with `ApplicationForcedExit` |
+| The application ignores the close request | It is ended by force and the attempt fails with `ApplicationForcedExit`. With `AllowForcedExit()` it does not fail |
 | The exit cannot be confirmed | `ProcessExitUnconfirmed`. After-exit commands are skipped |
 | The test and two after-exit commands fail | The test failure is thrown. The other two are in `SecondaryErrors` |
 
@@ -1041,8 +1042,8 @@ Then publish:
 3. Tag the commit on `main` with the version you want to publish and push the tag:
 
 ```powershell
-git tag -a v0.2.0 -m "TalosStep 0.2.0"
-git push origin v0.2.0
+git tag -a v0.3.0 -m "TalosStep 0.3.0"
+git push origin v0.3.0
 ```
 
 The run stops if the tag is not a version such as `v1.2.3` or `v1.2.3-preview.1`, if the commit is not on `main`, or if a test or the clean consumer fails. Add required reviewers to the `nuget` environment in the repository settings to approve each release by hand. A version on NuGet.org cannot be replaced, only unlisted. The workflow does not run the mutation campaign or the other gates of the `release` mode.
@@ -1450,7 +1451,7 @@ An empty selection, a failed assertion and a missing required artifact fail the 
 | Generated cases | `suite.BusinessCase(id)` with `Act(origin, action)`, `Arrange(origin, callback)` and `Check(origin, assertion)` |
 | Actions | `Fill`, `Click`, `Select`, `SetChecked`, `Scroll` |
 | Checks | `ShouldDisplay`, `ShouldNotDisplay`, `ShouldHaveValue`, `ShouldBeEnabled` |
-| Scopes | `Within(panel, ...)`, `InDialog(title, ...)` |
+| Scopes | `Within(panel, ...)`, `InDialog(title, ...)`, `SwitchToWindow(window)` |
 | Evidence | `ScreenshotOnFailure`, `VideoOnFailure`, `AlwaysRecordVideo`, `DisableVideo`, `Mask`, `Directory`, `FramesPerSecond`, `QueueCapacity`, `FinalizeWithin`, `Required`, and `CaptureScreenshot` in a plan |
 | Execution | `RunAsync(token)` throws on failure, `TryRunAsync(token)` returns `RunResult` |
 | Console | `Talos.Console(path).Arguments(...).Limit(n).ExpectExitCode(c).OutputContains(text).ErrorContains(text).RunAsync(token)` returns `ConsoleResult` |

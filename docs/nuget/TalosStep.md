@@ -62,7 +62,7 @@ await suite.Direct("XML-001")
 |---|---|
 | Actions (sent once, never repeated) | `Fill`, `Click`, `Select`, `SetChecked`, `Scroll` |
 | Checks (repeat until they pass or time out) | `ShouldDisplay`, `ShouldNotDisplay`, `ShouldHaveValue`, `ShouldBeEnabled` |
-| Scopes | `Within(panel, ...)`, `InDialog(title, ...)` |
+| Scopes | `Within(panel, ...)`, `InDialog(title, ...)`, `SwitchToWindow(window)` |
 | Evidence | `CaptureScreenshot(name)` |
 | Execution | `RunAsync(token)` throws on failure, `TryRunAsync(token)` returns `RunResult` |
 

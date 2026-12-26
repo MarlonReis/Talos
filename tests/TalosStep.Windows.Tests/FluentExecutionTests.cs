@@ -436,6 +436,7 @@ public sealed class FluentExecutionTests
             "CaptureScreenshot(string name) : IUiActions", "Click(string selector) : IUiActions", "Fill(string selector, string text) : IUiActions",
             "InDialog(string title, Action<IUiActions> action) : IUiActions", "Scroll(string selector, int verticalPercent) : IUiActions",
             "Select(string selector, string item) : IUiActions", "SetChecked(string selector, bool value = True) : IUiActions",
+            "SwitchToWindow(string window) : IUiActions",
             "Within(string panel, Action<IUiActions> action) : IUiActions"
         }, Members(typeof(IUiActions)));
         var direct = Members(typeof(IDirect));
