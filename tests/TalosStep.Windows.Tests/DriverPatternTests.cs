@@ -338,6 +338,79 @@ public sealed class DriverPatternTests
         finally { if (!process.HasExited) process.Kill(true); }
     }
 
+    /// <summary>The bar of the window needs more than a second to describe its buttons, like the ribbon of a large application.</summary>
+    [TestMethod]
+    public async Task ASlowBar_DoesNotHoldUpAnIdOrTheNextPicture()
+    {
+        using var process = Process.Start(new ProcessStartInfo(Fixture.Helper, "ribbon") { UseShellExecute = false })!;
+        try
+        {
+            using var driver = await RibbonAsync(process);
+            process.Refresh();
+            nint window = process.MainWindowHandle;
+            var watch = Stopwatch.StartNew();
+            AutomationElement.FromHandle(window).FindAll(TreeScope.Descendants, Condition.TrueCondition);
+            var everything = watch.Elapsed;
+            Assert.IsGreaterThan(TimeSpan.FromSeconds(1), everything, "The bar of the test application must be slow.");
+
+            watch.Restart();
+            Assert.AreEqual(Probe.Complete, await TryAsync(driver, Operation.Display, "#Bar"));
+            Assert.AreEqual(Probe.Complete, await TryAsync(driver, Operation.Display, "#State"));
+            Assert.IsLessThan(everything, watch.Elapsed);
+            Assert.AreEqual(Probe.Complete, await TryAsync(driver, Operation.Display, "Item 3"), "A button without a window is still found.");
+            Assert.AreEqual(Probe.Complete, await TryAsync(driver, Operation.Missing, "#Nothing"));
+
+            var parts = new CheckedParts(TimeProvider.System);
+            Task<Frame> Grab() => Expect.SucceedsAsync(() => driver.CaptureAsync(
+                (handle, owner) => WindowCapture.Grab(handle, owner, [], new BlackoutMasker(), parts), TestContext.CancellationToken));
+            var first = await Grab();
+            watch.Restart();
+            var second = await Grab();
+            Assert.IsLessThan(everything, watch.Elapsed, "The bar did not change, so nobody reads it again.");
+            CollectionAssert.AreEqual(first.Bgra, second.Bgra);
+        }
+        finally { if (!process.HasExited) process.Kill(true); }
+    }
+
+    [TestMethod]
+    public async Task AnItemOfAnOpenMenu_IsFoundAndClicked()
+    {
+        using var process = Process.Start(new ProcessStartInfo(Fixture.Helper, "ribbon") { UseShellExecute = false })!;
+        try
+        {
+            using var driver = await RibbonAsync(process);
+            Assert.AreEqual(Probe.Retry, await TryAsync(driver, Operation.Display, "Payroll"));
+            Assert.AreEqual(Probe.Complete, await TryAsync(driver, Operation.Click, "#Application"));
+            await EventuallyAsync(driver, Operation.Display, "Payroll");
+            Assert.AreEqual(Probe.Retry, await TryAsync(driver, Operation.Display, "Payroll", new Scope("#Bar", false)), "A menu is not inside a panel.");
+            await EventuallyAsync(driver, Operation.Click, "Payroll");
+            await EventuallyAsync(driver, Operation.Display, "Payroll is open");
+            await EventuallyAsync(driver, Operation.Missing, "Payroll");
+        }
+        finally { if (!process.HasExited) process.Kill(true); }
+    }
+
+    private async Task<WindowDriver> RibbonAsync(Process process)
+    {
+        var settings = new Settings { Application = Fixture.Helper, MainWindow = "#Main", OpenTimeoutMs = 20000, PollMs = 50, EvidenceDirectory = Fixture.Evidence };
+        var driver = new WindowDriver(settings, process.Id);
+        await Expect.SucceedsAsync(() => driver.OpenAsync(TimeProvider.System, TestContext.CancellationToken));
+        return driver;
+    }
+
+    private Task<Probe> TryAsync(WindowDriver driver, Operation operation, string selector, params Scope[] scopes) => Expect.SucceedsAsync(() => driver.TryAsync(
+        new Command(operation, selector, null, scopes, new StepOrigin("When", "step")), TestContext.CancellationToken).AsTask());
+
+    private async Task EventuallyAsync(WindowDriver driver, Operation operation, string selector)
+    {
+        var until = DateTime.UtcNow.AddSeconds(20);
+        while (await TryAsync(driver, operation, selector) != Probe.Complete)
+        {
+            if (DateTime.UtcNow > until) Assert.Fail("Never observed " + selector);
+            await Task.Delay(50, TestContext.CancellationToken);
+        }
+    }
+
     /// <summary>A control of WPF has no window of its own.</summary>
     [TestMethod]
     public async Task TheWindowOfAControl_IsTheOneThatDrawsIt()

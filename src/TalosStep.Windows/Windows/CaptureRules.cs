@@ -107,13 +107,4 @@ internal static class CaptureRules
         if(!mask.IntersectsWith(new Rectangle(0,0,area.Width,area.Height)))
             throw new InfrastructureException("EvidenceUnavailable: a mask is outside the window.");
     }
-
-    /// <summary>Refuses a picture when a declared control is missing, because it could not be hidden.</summary>
-    /// <param name="found">The number of declared controls that were found.</param>
-    /// <param name="expected">The number of declared controls.</param>
-    /// <exception cref="InfrastructureException">The numbers are different.</exception>
-    internal static void EnsureAllFound(int found,int expected)
-    {
-        if(found!=expected) throw new InfrastructureException("EvidenceUnavailable: protected element missing.");
-    }
 }

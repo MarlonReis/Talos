@@ -356,6 +356,7 @@ Real applications have repeated buttons, confirmation dialogs and windows that a
 | Two controls with the same name | `Within("Address", panel => panel.Click("Save"))` searches only inside that panel |
 | A dialog opened by the window | `InDialog("Confirmation", dialog => dialog.Click("Yes"))` |
 | A window that replaces the first one, for example after a login | `Click("#Enter").SwitchToWindow("#MainForm")` |
+| An item of an open menu | `Click("File").Click("Save")`. A menu opens in a window of its own, and it is searched when the main window has no such control |
 | A program that is already running | `Talos.AttachToWindow("Registration")`. It is never closed by the test |
 | A splash screen before the real window | `ReadyWhen("#XmlPath")`: the window counts only once that control exists |
 | Extra command-line arguments | `Arguments("--registration")`, one argument per value |
@@ -407,7 +408,7 @@ The search is tied to one process, to the Windows session of the test and to the
 
 #### Control lookup
 
-The locator is resolved again on every query, so a recreated control is found anew. Zero matches mean wait, and more than one is `AmbiguousElement`. Names are compared character by character: `Validação` matches neither `Validacao` nor `validação`, and a spelling that stores the accent as a separate character is refused too. Each scope restores its parent for the next command.
+The locator is resolved again on every query, so a recreated control is found anew. Zero matches mean wait, and more than one is `AmbiguousElement`. An ID is searched first among the controls that have a window of their own, which takes much less time in a large application. Items without a window, such as the buttons of a ribbon, are searched only when none of those has the ID. Names are compared character by character: `Validação` matches neither `Validacao` nor `validação`, and a spelling that stores the accent as a separate character is refused too. Each scope restores its parent for the next command.
 
 <a id="uia-actions"></a>
 
@@ -1434,6 +1435,8 @@ An empty selection, a failed assertion and a missing required artifact fail the 
 | `EvidenceUnavailable: invalid capture target` | The window is minimized, hidden, closed or in another session | Keep the window restored in the test session |
 | `EvidenceUnavailable: window geometry changed` | The window moved during a read | Keep the window still while recording |
 | A part of the picture is black, such as a web browser inside the application | Another process owns that part. Its pixels are never kept and its controls are never used | Check the rest of the window |
+| A bar or grid is black in a part of the video | The application needs more than a second to describe that part, and it changed. Reading it again would hold up the test | Use `CaptureScreenshot` in the step that matters. It always waits |
+| A step finds a control by name slowly | The application describes every item of a large ribbon or grid | Use the AutomationId (`"#Save"`), or search inside a panel with `Within` |
 | `EvidenceUnavailable: protected element missing` | A `Mask` ID is not in the window | Fix the AutomationId |
 | Empty selection (exit code 8) | No case matched the category | Compare the discovered IDs with the filter |
 

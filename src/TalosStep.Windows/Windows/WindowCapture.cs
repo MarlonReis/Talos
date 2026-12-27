@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Automation;
 using UI = System.Windows.Automation.AutomationElement;
@@ -82,22 +83,70 @@ internal sealed class UiaWindowTarget(nint window,int pid,string[] declared) : I
             ()=>Desktop.IsWindowVisible(window),()=>CaptureRules.GetWindowRect(window,out r));
         var area=Rectangle.FromLTRB(r.Left,r.Top,r.Right,r.Bottom);
         CaptureRules.EnsureSize(area);
-        var found=new HashSet<string>(StringComparer.Ordinal);
-        var result=new List<Rectangle>();
+        var canvas=new Rectangle(Point.Empty,area.Size);
         // Nobody declared what may be seen in a window of another process, so all of it is hidden.
         var embedded=EmbeddedWindows.In(window,pid);
-        result.AddRange(embedded.Select(other=>
-        {
-            CaptureRules.GetWindowRect(other,out var part);
-            return Rectangle.Intersect(new Rectangle(Point.Empty,area.Size),Rectangle.FromLTRB(part.Left-r.Left,part.Top-r.Top,part.Right-r.Left,part.Bottom-r.Top));
-        }).Where(part=>part.Width*part.Height>0));
-        // One request brings all these facts. Asking a large window for each of them takes many seconds.
-        var facts=new CacheRequest();
-        foreach(var fact in new[] { UI.ProcessIdProperty,UI.AutomationIdProperty,UI.NameProperty,UI.IsPasswordProperty,UI.ControlTypeProperty,UI.BoundingRectangleProperty })
-            facts.Add(fact);
-        using var active=facts.Activate();
+        var hidden=embedded.Select(other=>Rectangle.Intersect(canvas,PlaceOf(other,r))).Where(part=>part.Width*part.Height>0).ToList();
         var root=UI.FromHandle(window);
-        foreach(UI control in EmbeddedWindows.FindAround(root,Condition.TrueCondition,embedded).Prepend(root))
+        var facts=Facts();
+        var direct=new List<UI> { root.GetUpdatedCache(facts) };
+        var parts=new List<WindowPart>();
+        UI[] children;
+        using(facts.Activate()) children=[..root.FindAll(TreeScope.Children,Condition.TrueCondition).Cast<UI>()];
+        foreach(var child in children)
+        {
+            nint handle=child.Cached.NativeWindowHandle;
+            if(embedded.Contains(handle)) continue;
+            var place=Rectangle.Intersect(canvas,PlaceOf(handle,r));
+            // Windows cuts the content of a child window at its edge. Anything else can draw outside its place, so it is read every time.
+            if(EmbeddedWindows.IsDirectChild(handle,window) && place.Width*place.Height>0)
+                parts.Add(new(handle.ToString(CultureInfo.InvariantCulture),place,()=>Read([child.GetUpdatedCache(facts),..Inside(child,embedded)],r,area)));
+            else direct.AddRange([child,..Inside(child,embedded)]);
+        }
+        var content=Read(direct,r,area);
+        return new(area,[..hidden,..content.Protected]) { Parts=parts,Found=content.Found,Required=declared };
+    }
+
+    /// <summary>One request brings all these facts of a control. Asking a large window for each of them takes many seconds.</summary>
+    /// <returns>The request.</returns>
+    private static CacheRequest Facts()
+    {
+        var facts=new CacheRequest();
+        foreach(var fact in new[] { UI.ProcessIdProperty,UI.AutomationIdProperty,UI.NameProperty,UI.IsPasswordProperty,UI.ControlTypeProperty,
+            UI.BoundingRectangleProperty,UI.NativeWindowHandleProperty }) facts.Add(fact);
+        return facts;
+    }
+
+    /// <summary>Lists the controls inside a control, with their facts.</summary>
+    /// <param name="control">The control.</param>
+    /// <param name="embedded">The windows of other processes, which are left out.</param>
+    /// <returns>The controls.</returns>
+    private static List<UI> Inside(UI control,List<nint> embedded)
+    {
+        using var active=Facts().Activate();
+        return [..EmbeddedWindows.FindAround(control,Condition.TrueCondition,embedded)];
+    }
+
+    /// <summary>Reads where a window is, measured from the corner of the captured window.</summary>
+    /// <param name="handle">The window handle.</param>
+    /// <param name="origin">The rectangle of the captured window.</param>
+    /// <returns>The place. It is empty when there is no such window.</returns>
+    private static Rectangle PlaceOf(nint handle,CaptureRules.Bounds origin)
+    {
+        CaptureRules.GetWindowRect(handle,out var place);
+        return Rectangle.FromLTRB(place.Left-origin.Left,place.Top-origin.Top,place.Right-origin.Left,place.Bottom-origin.Top);
+    }
+
+    /// <summary>Finds which controls must be hidden and where they are.</summary>
+    /// <param name="controls">The controls, with their facts.</param>
+    /// <param name="r">The rectangle of the window as Windows gave it.</param>
+    /// <param name="area">The same rectangle.</param>
+    /// <returns>The regions and the declared controls.</returns>
+    private PartContent Read(IEnumerable<UI> controls,CaptureRules.Bounds r,Rectangle area)
+    {
+        var found=new List<string>();
+        var result=new List<Rectangle>();
+        foreach(var control in controls)
         {
             var properties=control.Cached;
             CaptureRules.EnsureOwner(properties.ProcessId,pid);
@@ -112,8 +161,7 @@ internal sealed class UiaWindowTarget(nint window,int pid,string[] declared) : I
             CaptureRules.EnsurePlaced(rect,area);
             result.Add(rect);
         }
-        CaptureRules.EnsureAllFound(found.Count,declared.Length);
-        return new(area,result);
+        return new(result,found);
     }
 }
 
@@ -130,13 +178,15 @@ internal static class WindowCapture
     /// <param name="pid">The process that must own the window.</param>
     /// <param name="declared">The automation IDs that the suite protects.</param>
     /// <param name="masker">Hides the protected parts.</param>
+    /// <param name="parts">What earlier pictures found, or null to start without it.</param>
+    /// <param name="patient">False to hide a slow part for a while instead of holding up the test.</param>
     /// <returns>The masked frame.</returns>
     /// <exception cref="InfrastructureException">The window must not or could not be captured.</exception>
-    internal static Frame Grab(nint window,int pid,string[] declared,IFrameMasker masker)
+    internal static Frame Grab(nint window,int pid,string[] declared,IFrameMasker masker,CheckedParts? parts=null,bool patient=true)
     {
         var previous=SetThreadDpiAwarenessContext(-4);
         CaptureRules.EnsureDpiContext(previous);
-        try {return new FrameGrabber(new UiaWindowTarget(window,pid,declared),new PrintWindowSource(window),masker).Grab();}
+        try {return new FrameGrabber(new UiaWindowTarget(window,pid,declared),new PrintWindowSource(window),masker,parts,patient).Grab();}
         finally {SetThreadDpiAwarenessContext(previous);}
     }
 }

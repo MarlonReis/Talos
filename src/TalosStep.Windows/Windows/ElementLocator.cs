@@ -152,9 +152,32 @@ internal sealed class ElementLocator(Func<int?> pinnedProcess, Func<int, bool> a
     /// <param name="root">The window or panel to search.</param>
     /// <param name="locator">The controls to find.</param>
     /// <returns>The controls, with the nested ones.</returns>
-    internal IEnumerable<UI> Matches(UI root, Locator locator) => EmbeddedWindows
-        .FindAround(root, locator.ToCondition(), EmbeddedWindows.In(EmbeddedWindows.HandleOf(root), pinnedProcess().GetValueOrDefault()))
+    internal IEnumerable<UI> Matches(UI root, Locator locator)
+    {
+        var condition = locator.ToCondition();
+        int pid = pinnedProcess().GetValueOrDefault();
+        if (locator.Kind == LocatorKind.AutomationId && root.Current.NativeWindowHandle != 0)
+        {
+            // Windows lists the controls that have a window at once. Asking a large ribbon or grid for all its items can take many seconds.
+            var own = Usable(EmbeddedWindows.Own(root.Current.NativeWindowHandle, pid)
+                .SelectMany(window => UI.FromHandle(window).FindAll(TreeScope.Element, condition).Cast<UI>()), locator).ToList();
+            if (own.Count > 0) return own;
+        }
+        return Usable(EmbeddedWindows.FindAround(root, condition, EmbeddedWindows.In(EmbeddedWindows.HandleOf(root), pid)), locator);
+    }
+
+    /// <summary>Keeps the controls with exactly the text of the locator that belong to the pinned process and are on the screen.</summary>
+    /// <param name="controls">The controls that Windows found.</param>
+    /// <param name="locator">The controls to find.</param>
+    /// <returns>The controls that may be used.</returns>
+    private IEnumerable<UI> Usable(IEnumerable<UI> controls, Locator locator) => controls
         .Where(e => locator.Accepts(e.Current.Name, e.Current.AutomationId)).Where(e => WindowRules.IsUsable(e.Current.ProcessId, pinnedProcess(), () => e.Current.IsOffscreen));
+
+    /// <summary>A control in an open menu. Windows shows a menu in a window of its own, without a title, outside the window that opened it.</summary>
+    /// <param name="locator">The control to find.</param>
+    /// <returns>The control, or null when there is none.</returns>
+    private UI? InMenus(Locator locator) => One(EmbeddedWindows.Menus(pinnedProcess().GetValueOrDefault())
+        .SelectMany(menu => Matches(UI.FromHandle(menu), locator)));
 
     /// <summary>Walks the scopes of the locator from the main window and then looks for the control. The result is looked up anew every time.</summary>
     /// <param name="target">The control to find, with its scopes.</param>
@@ -172,6 +195,9 @@ internal sealed class ElementLocator(Func<int?> pinnedProcess, Func<int, bool> a
             current = next;
             if (scope.Dialog) capture = current.Current.NativeWindowHandle;
         }
-        return new Resolution(Find(current, target), capture, false);
+        var control = Find(current, target);
+        // An open menu belongs to the whole window, so it is only searched for a target without a scope.
+        if (control == null && target.Ancestors.IsEmpty) control = InMenus(target);
+        return new Resolution(control, capture, false);
     }
 }

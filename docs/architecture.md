@@ -102,7 +102,7 @@ Reading never starts an application. A step is matched only against registered p
 
 ## Evidence capture, storage and retention
 
-`WindowsExecutor` only orders the work of an attempt. Capturing, masking, encoding, storing and keeping evidence are separate types: `UiaWindowTarget` (`IWindowTarget`), `PrintWindowSource` (`IFrameSource`), `BlackoutMasker` (`IFrameMasker`), `FrameGrabber`, `PngImageEncoder` (`IImageEncoder`), `RecordingSession`, `FrameEncoder` (`IFrameEncoder`), `VideoVerifier` (`IVideoVerifier`), `EvidenceStore` (`IEvidenceFiles`), `RetentionPolicy`, `EvidenceReport` and `EvidenceProblem`.
+`WindowsExecutor` only orders the work of an attempt. Capturing, masking, encoding, storing and keeping evidence are separate types: `UiaWindowTarget` (`IWindowTarget`), `PrintWindowSource` (`IFrameSource`), `BlackoutMasker` (`IFrameMasker`), `FrameGrabber`, `CheckedParts`, `PngImageEncoder` (`IImageEncoder`), `RecordingSession`, `FrameEncoder` (`IFrameEncoder`), `VideoVerifier` (`IVideoVerifier`), `EvidenceStore` (`IEvidenceFiles`), `RetentionPolicy`, `EvidenceReport` and `EvidenceProblem`.
 
 | Principle | Decision in this step | Verification |
 |---|---|---|

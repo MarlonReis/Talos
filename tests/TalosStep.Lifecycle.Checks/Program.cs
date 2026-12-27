@@ -43,6 +43,22 @@ internal static class Program
             Application.Run(form);
             return 0;
         }
+        if (args[0] == "ribbon")
+        {
+            // A window with a bar whose buttons are slow to describe, and a menu that opens in a window of its own.
+            using var form = new Form { Name = "Main", Text = "Main", Width = 500, Height = 300 };
+            var menu = new ContextMenuStrip();
+            var state = new Label { Name = "State", Text = "Waiting", Dock = DockStyle.Bottom };
+            menu.Items.Add("Payroll").Click += (_, _) => state.Text = "Payroll is open";
+            var open = new Button { Name = "Application", Text = "Application", Dock = DockStyle.Bottom };
+            // The click returns at once, and the menu opens after it.
+            open.Click += (_, _) => form.BeginInvoke(() => menu.Show(form, 20, 20));
+            form.Controls.Add(new SlowBar { Name = "Bar", Dock = DockStyle.Top, Height = 80, BackColor = System.Drawing.Color.Lavender });
+            form.Controls.Add(open);
+            form.Controls.Add(state);
+            Application.Run(form);
+            return 0;
+        }
         if (args[0] == "guest")
         {
             nint place = nint.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture);
@@ -281,6 +297,31 @@ internal static class Program
             return 0;
         }
         finally { File.Delete(file); root.Delete(); }
+    }
+
+    /// <summary>A bar that draws its own buttons and needs time to describe each one.</summary>
+    private sealed class SlowBar : Panel
+    {
+        protected override AccessibleObject CreateAccessibilityInstance() => new Description(this);
+
+        private sealed class Description(SlowBar bar) : ControlAccessibleObject(bar)
+        {
+            public override int GetChildCount() => 10;
+
+            public override AccessibleObject GetChild(int index)
+            {
+                Thread.Sleep(150);
+                return new Item(this, index);
+            }
+        }
+
+        private sealed class Item(Description bar, int index) : AccessibleObject
+        {
+            public override string Name => "Item " + index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            public override AccessibleRole Role => AccessibleRole.PushButton;
+            public override AccessibleObject Parent => bar;
+            public override System.Drawing.Rectangle Bounds => new(bar.Bounds.X + index * 20, bar.Bounds.Y, 20, 20);
+        }
     }
 
     /// <summary>A control inside a window of another process.</summary>

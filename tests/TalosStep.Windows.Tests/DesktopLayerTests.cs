@@ -372,6 +372,18 @@ public sealed class DesktopLayerTests
     private static void Refused(Action action, string reason) =>
         Assert.AreEqual("EvidenceUnavailable: " + reason, Assert.ThrowsExactly<InfrastructureException>(action).Message);
 
+    /// <summary>The numbers are the ones that Windows gave for an open menu, its shadow and the main window of a real application.</summary>
+    [TestMethod]
+    [DataRow(0x16010000, 0x00010088, 7, true)]
+    [DataRow(0x16010000, 0x00010088, 0, false)]
+    [DataRow(unchecked((int)0x94000000), 0x08080028, 7, false)]
+    [DataRow(unchecked((int)0x94000000), 0x080800A8, 7, false)]
+    [DataRow(0x16010000, 0x00010008, 7, false)]
+    [DataRow(0x17CF0000, 0x00050180, 7, false)]
+    [DataRow(0x16810000, 0x00010088, 7, true)]
+    public void AMenuHasAnOwnerAndNoTitleBar(int style, int extended, int owner, bool expected) =>
+        Assert.AreEqual(expected, WindowRules.IsMenu(style, extended, owner));
+
     [TestMethod]
     public void CaptureStopsWhenAnyPrecondition1IsMissing()
     {
@@ -381,9 +393,6 @@ public sealed class DesktopLayerTests
         Refused(() => CaptureRules.EnsureCaptured(false), "capture failed.");
         Accepted(() => CaptureRules.EnsureOwner(7, 7));
         Refused(() => CaptureRules.EnsureOwner(8, 7), "mixed owners.");
-        Accepted(() => CaptureRules.EnsureAllFound(2, 2));
-        Refused(() => CaptureRules.EnsureAllFound(1, 2), "protected element missing.");
-        Refused(() => CaptureRules.EnsureAllFound(3, 2), "protected element missing.");
     }
 
     [TestMethod]

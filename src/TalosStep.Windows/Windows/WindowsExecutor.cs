@@ -84,9 +84,11 @@ internal sealed class WindowsExecutor(Settings settings,string[] arguments,bool 
             using var driver=new WindowDriver(settings,pid);
             await driver.OpenAsync(clock,ct).ConfigureAwait(false);
             var engine=new PollingEngine(clock,TimeSpan.FromMilliseconds(settings.PollMs),wait);
-            async Task<byte[]> Capture(CancellationToken cancel)
+            // The video shares what it learned about the window with the other pictures. Only a picture that a step asked for waits for a slow part.
+            var parts=new CheckedParts(clock);
+            async Task<byte[]> Capture(bool patient,CancellationToken cancel)
             {
-                var frame=await driver.CaptureAsync((handle,owner)=>WindowCapture.Grab(handle,owner,masks,Masker),cancel).ConfigureAwait(false);
+                var frame=await driver.CaptureAsync((handle,owner)=>WindowCapture.Grab(handle,owner,masks,Masker,parts,patient),cancel).ConfigureAwait(false);
                 return Images.Encode(frame);
             }
             RecordingSession? video=null;
@@ -99,11 +101,11 @@ internal sealed class WindowsExecutor(Settings settings,string[] arguments,bool 
                     try
                     {
                         store.EnsureSpace(settings.Video!=Recording.Off ? EvidenceStore.VideoSpace : EvidenceStore.ScreenshotSpace);
-                        _=await Capture(ct).ConfigureAwait(false);
+                        _=await Capture(true,ct).ConfigureAwait(false);
                         if(settings.Video!=Recording.Off)
                         {
                             VideoFormat.EnsureSupported();
-                            video=new RecordingSession(settings,clock,store.Folder,Capture,Encoder,Verifier);
+                            video=new RecordingSession(settings,clock,store.Folder,cancel=>Capture(false,cancel),Encoder,Verifier);
                         }
                     }
                     catch(Exception ex) when (!ct.IsCancellationRequested)
@@ -132,7 +134,7 @@ internal sealed class WindowsExecutor(Settings settings,string[] arguments,bool 
                         else if(cmd.Operation==Operation.Screenshot)
                         {
                             string file="shot-"+cmd.Selector+".png";
-                            var png=await Capture(ct).ConfigureAwait(false);
+                            var png=await Capture(true,ct).ConfigureAwait(false);
                             // A screenshot that cannot be stored is an evidence problem with a stable code, not a raw file system error.
                             try {store.Publish(file,png);}
                             catch(Exception ex) {throw EvidenceProblem.From(ex);}
@@ -156,7 +158,7 @@ internal sealed class WindowsExecutor(Settings settings,string[] arguments,bool 
                 if(settings.ScreenshotOnFailure)
                 {
                     using var deadline=new CancellationTokenSource(settings.FinalizationTimeoutMs);
-                    try {lastFrame=await Capture(deadline.Token).ConfigureAwait(false);}
+                    try {lastFrame=await Capture(false,deadline.Token).ConfigureAwait(false);}
                     catch(Exception ex){if(error!=null) MediaProblem(ex);}
                 }
                 if(video!=null)

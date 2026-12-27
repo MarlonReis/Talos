@@ -13,8 +13,15 @@ internal static class EmbeddedWindows
     /// <summary>The relation of a window to the one that directly contains it.</summary>
     private const uint DirectParent=1;
 
-    /// <summary>Receives one child window.</summary>
-    /// <param name="window">The child window.</param>
+    /// <summary>The relation of a window to the one that owns it.</summary>
+    private const uint Owner=4;
+    /// <summary>The position of the style of a window.</summary>
+    private const int Style=-16;
+    /// <summary>The position of the extended style of a window.</summary>
+    private const int ExtendedStyle=-20;
+
+    /// <summary>Receives one window.</summary>
+    /// <param name="window">The window.</param>
     /// <param name="argument">Not used.</param>
     /// <returns>True to go on.</returns>
     private delegate bool Visitor(nint window,nint argument);
@@ -25,6 +32,16 @@ internal static class EmbeddedWindows
     /// <param name="argument">Not used.</param>
     /// <returns>Not used by Windows.</returns>
     [DllImport("user32.dll")] private static extern bool EnumChildWindows(nint parent,Visitor visitor,nint argument);
+    /// <summary>Visits every top-level window.</summary>
+    /// <param name="visitor">Receives each window.</param>
+    /// <param name="argument">Not used.</param>
+    /// <returns>Not used, because the visitor never stops.</returns>
+    [DllImport("user32.dll")] private static extern bool EnumWindows(Visitor visitor,nint argument);
+    /// <summary>Reads a number that belongs to a window.</summary>
+    /// <param name="window">The window handle.</param>
+    /// <param name="index">The position of the number.</param>
+    /// <returns>The number, or zero.</returns>
+    [DllImport("user32.dll",EntryPoint="GetWindowLongW")] private static extern int GetWindowLong(nint window,int index);
     /// <summary>Reads the window that contains another one.</summary>
     /// <param name="window">The window handle.</param>
     /// <param name="relation">The relation.</param>
@@ -45,6 +62,42 @@ internal static class EmbeddedWindows
         },0);
         return found;
     }
+
+    /// <summary>Finds the visible windows of a process inside its own window.</summary>
+    /// <param name="window">The window to look in.</param>
+    /// <param name="pid">The process.</param>
+    /// <returns>The window handles, in the order of Windows.</returns>
+    internal static List<nint> Own(nint window,int pid)
+    {
+        var found=new List<nint>();
+        EnumChildWindows(window,(child,_)=>
+        {
+            if(OwnerOf(child)==pid && Desktop.IsWindowVisible(child)) found.Add(child);
+            return true;
+        },0);
+        return found;
+    }
+
+    /// <summary>Finds the open menus of a process.</summary>
+    /// <param name="pid">The process.</param>
+    /// <returns>The window handles.</returns>
+    internal static List<nint> Menus(int pid)
+    {
+        var found=new List<nint>();
+        EnumWindows((window,_)=>
+        {
+            if(OwnerOf(window)==pid && Desktop.IsWindowVisible(window) &&
+                WindowRules.IsMenu(GetWindowLong(window,Style),GetWindowLong(window,ExtendedStyle),Desktop.GetWindow(window,Owner))) found.Add(window);
+            return true;
+        },0);
+        return found;
+    }
+
+    /// <summary>Tells whether a window is directly inside another one.</summary>
+    /// <param name="window">The inner window, or zero.</param>
+    /// <param name="parent">The outer window.</param>
+    /// <returns>True when it is.</returns>
+    internal static bool IsDirectChild(nint window,nint parent)=>GetAncestor(window,DirectParent)==parent;
 
     /// <summary>Finds the window that draws a control. Many controls have no window of their own.</summary>
     /// <param name="control">The control.</param>

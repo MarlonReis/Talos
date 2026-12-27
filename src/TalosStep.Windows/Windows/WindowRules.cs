@@ -48,6 +48,21 @@ internal static class WindowRules
         bool dialog,Func<nint> owner,nint expectedOwner) =>
         handle!=0 && visible() && !iconic() && allowed() && (!dialog || owner()==expectedOwner);
 
+    /// <summary>A window with a title bar.</summary>
+    private const int Caption=0xC00000;
+    /// <summary>A window that is not in the task bar.</summary>
+    private const int ToolWindow=0x80;
+    /// <summary>A window that lets the mouse through, such as the shadow of a menu.</summary>
+    private const int Transparent=0x20;
+
+    /// <summary>Tells whether a top-level window is an open menu or another list that belongs to a window.</summary>
+    /// <param name="style">The style of the window.</param>
+    /// <param name="extended">Its extended style.</param>
+    /// <param name="owner">The window that owns it, or zero.</param>
+    /// <returns>True when it has an owner and no title bar.</returns>
+    internal static bool IsMenu(int style,int extended,nint owner) =>
+        owner!=0 && (style & Caption)!=Caption && (extended & ToolWindow)!=0 && (extended & Transparent)==0;
+
     /// <summary>Tells whether a control may be used.</summary>
     /// <param name="owner">The process of the control.</param>
     /// <param name="expectedOwner">The process under test.</param>
