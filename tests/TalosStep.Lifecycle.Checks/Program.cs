@@ -53,7 +53,9 @@ internal static class Program
             var open = new Button { Name = "Application", Text = "Application", Dock = DockStyle.Bottom };
             // The click returns at once, and the menu opens after it.
             open.Click += (_, _) => form.BeginInvoke(() => menu.Show(form, 20, 20));
-            form.Controls.Add(new SlowBar { Name = "Bar", Dock = DockStyle.Top, Height = 80, BackColor = System.Drawing.Color.Lavender });
+            var bar = new ToolStrip { Name = "Bar", Dock = DockStyle.Top };
+            for (int number = 0; number < 6; number++) bar.Items.Add(new SlowButton("Item " + number.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            form.Controls.Add(bar);
             form.Controls.Add(open);
             form.Controls.Add(state);
             Application.Run(form);
@@ -299,28 +301,22 @@ internal static class Program
         finally { File.Delete(file); root.Delete(); }
     }
 
-    /// <summary>A bar that draws its own buttons and needs time to describe each one.</summary>
-    private sealed class SlowBar : Panel
+    /// <summary>A button of a bar. It has no window of its own, and it needs time to say its name.</summary>
+    private sealed class SlowButton(string text) : ToolStripButton(text)
     {
         protected override AccessibleObject CreateAccessibilityInstance() => new Description(this);
 
-        private sealed class Description(SlowBar bar) : ControlAccessibleObject(bar)
+        private sealed class Description(SlowButton button) : ToolStripItemAccessibleObject(button)
         {
-            public override int GetChildCount() => 10;
-
-            public override AccessibleObject GetChild(int index)
+            public override string? Name
             {
-                Thread.Sleep(150);
-                return new Item(this, index);
+                get
+                {
+                    Thread.Sleep(200);
+                    return base.Name;
+                }
+                set => base.Name = value;
             }
-        }
-
-        private sealed class Item(Description bar, int index) : AccessibleObject
-        {
-            public override string Name => "Item " + index.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            public override AccessibleRole Role => AccessibleRole.PushButton;
-            public override AccessibleObject Parent => bar;
-            public override System.Drawing.Rectangle Bounds => new(bar.Bounds.X + index * 20, bar.Bounds.Y, 20, 20);
         }
     }
 

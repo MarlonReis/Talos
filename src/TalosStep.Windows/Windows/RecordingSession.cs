@@ -86,7 +86,8 @@ internal sealed class RecordingSession
                     var bytes=await _capture(_stop.Token).WaitAsync(_stop.Token).ConfigureAwait(false);
                     if(!_queue.Writer.TryWrite(new(_clock.GetElapsedTime(_start),bytes))) Interlocked.Increment(ref _dropped);
                 }
-                catch(Exception) when(!_stop.IsCancellationRequested){ Interlocked.Increment(ref _dropped); }
+                // A frame that is refused while the recording stops is only one more dropped frame.
+                catch(Exception ex) when(ex is not OperationCanceledException || !_stop.IsCancellationRequested){ Interlocked.Increment(ref _dropped); }
                 await Task.Delay(TimeSpan.FromSeconds(1d/_options.FramesPerSecond),_clock,_stop.Token).ConfigureAwait(false);
             }
         }

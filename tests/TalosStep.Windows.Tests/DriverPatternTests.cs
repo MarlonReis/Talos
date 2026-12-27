@@ -349,7 +349,7 @@ public sealed class DriverPatternTests
             process.Refresh();
             nint window = process.MainWindowHandle;
             var watch = Stopwatch.StartNew();
-            AutomationElement.FromHandle(window).FindAll(TreeScope.Descendants, Condition.TrueCondition);
+            AutomationElement.FromHandle(window).FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "Item 3"));
             var everything = watch.Elapsed;
             Assert.IsGreaterThan(TimeSpan.FromSeconds(1), everything, "The bar of the test application must be slow.");
 

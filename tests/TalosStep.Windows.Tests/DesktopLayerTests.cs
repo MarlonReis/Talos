@@ -220,6 +220,37 @@ public sealed class DesktopLayerTests
         finally { folder.Delete(true); }
     }
 
+    /// <summary>The last frame of a recording may be refused, for example because the application just closed. The video must survive that.</summary>
+    [TestMethod]
+    public async Task AFrameThatIsRefusedWhileTheRecordingStops_IsOnlyDropped()
+    {
+        var folder = Directory.CreateTempSubdirectory("TalosStep-rec-");
+        try
+        {
+            int taken = 0;
+            var stopping = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            Task<byte[]> Capture(CancellationToken token)
+            {
+                switch (taken++)
+                {
+                    case 0: return Task.FromResult(new byte[] { 1, 2, 3 });
+                    case 1: throw new OperationCanceledException("The application did not answer.");
+                    default:
+                        stopping.TrySetResult();
+                        token.WaitHandle.WaitOne();
+                        throw new InvalidOperationException("capture refused");
+                }
+            }
+            var session = await Task.Run(() => new RecordingSession(Fast(), TimeProvider.System, folder.FullName, Capture, new PatientEncoder(), new PatientVerifier()),
+                TestContext.CancellationToken);
+            await stopping.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken);
+            await Expect.SucceedsAsync(() => session.FinishAsync(Path.Combine(folder.FullName, "x.mp4")));
+            Assert.AreEqual(3, taken);
+            Assert.AreEqual(2, session.Dropped);
+        }
+        finally { folder.Delete(true); }
+    }
+
     private sealed class PatientEncoder : IFrameEncoder
     {
         public Task EncodeAsync(IReadOnlyList<(TimeSpan At, string Path)> frames, TimeSpan end, string temporary, CancellationToken token) => Task.Delay(20, token);
