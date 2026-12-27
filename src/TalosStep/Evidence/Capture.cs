@@ -251,10 +251,13 @@ internal sealed class FrameGrabber(IWindowTarget target,IFrameSource source,IFra
             var readings=open.ConvertAll(_parts.Read);
             var next=Pixels(window);
             // The reading belongs to these pixels when they did not change meanwhile, or when a second reading gives the same.
-            foreach(var (part,reading) in open.Zip(readings))
+            for(int index=0;index<open.Count;index++)
+            {
+                var part=open[index];
                 if(CheckedParts.PixelsOf(frame,part.Area)==CheckedParts.PixelsOf(next,part.Area) ||
-                    (patient || !_parts.MustRest(part)) && reading.Matches(_parts.Read(part)))
-                    _parts.Keep(part,next,reading);
+                    (patient || !_parts.MustRest(part)) && readings[index].Matches(_parts.Read(part)))
+                    _parts.Keep(part,next,readings[index]);
+            }
             frame=next;
         }
     }

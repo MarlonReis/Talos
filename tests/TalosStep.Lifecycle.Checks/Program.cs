@@ -47,12 +47,17 @@ internal static class Program
         {
             // A window with a bar whose buttons are slow to describe, and a menu that opens in a window of its own.
             using var form = new Form { Name = "Main", Text = "Main", Width = 500, Height = 300 };
-            var menu = new ContextMenuStrip();
             var state = new Label { Name = "State", Text = "Waiting", Dock = DockStyle.Bottom };
-            menu.Items.Add("Payroll").Click += (_, _) => state.Text = "Payroll is open";
             var open = new Button { Name = "Application", Text = "Application", Dock = DockStyle.Bottom };
             // The click returns at once, and the menu opens after it.
-            open.Click += (_, _) => form.BeginInvoke(() => menu.Show(form, 20, 20));
+            open.Click += (_, _) => form.BeginInvoke(() =>
+            {
+                var menu = new Menu { Left = form.Left + 40, Top = form.Top + 60, Width = 160, Height = 80 };
+                var item = new Button { Name = "Payroll", Text = "Payroll", Dock = DockStyle.Top };
+                item.Click += (_, _) => { state.Text = "Payroll is open"; menu.Close(); };
+                menu.Controls.Add(item);
+                menu.Show();
+            });
             var bar = new ToolStrip { Name = "Bar", Dock = DockStyle.Top };
             for (int number = 0; number < 6; number++) bar.Items.Add(new SlowButton("Item " + number.ToString(System.Globalization.CultureInfo.InvariantCulture)));
             form.Controls.Add(bar);
@@ -299,6 +304,22 @@ internal static class Program
             return 0;
         }
         finally { File.Delete(file); root.Delete(); }
+    }
+
+    /// <summary>A menu like the ones of large applications: a window without a title whose owner is a hidden window, not the main window.</summary>
+    private sealed class Menu : Form
+    {
+        public Menu() => (FormBorderStyle, ShowInTaskbar, StartPosition) = (FormBorderStyle.None, false, FormStartPosition.Manual);
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var values = base.CreateParams;
+                values.ExStyle |= 0x80;
+                return values;
+            }
+        }
     }
 
     /// <summary>A button of a bar. It has no window of its own, and it needs time to say its name.</summary>
