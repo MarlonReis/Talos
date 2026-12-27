@@ -1,0 +1,28 @@
+name: Search time
+on:
+  push:
+    branches: [test/search-time]
+permissions: {}
+jobs:
+  measure:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - shell: pwsh
+        run: |
+          dotnet build diagnose/SearchTime -c Release -o out
+          $app = Start-Process out/SearchTime.exe -ArgumentList 'app', '1200' -PassThru
+          Start-Sleep 8
+          $text = (& out/SearchTime.exe measure SearchTime Big button39x49 2>&1 | Out-String) + "`n" + (& out/SearchTime.exe windows SearchTime 2>&1 | Out-String)
+          Stop-Process -Id $app.Id
+          $text
+          $lines = $text -split "`r?`n"
+          for ($i = 0; $i -lt [Math]::Min($lines.Count, 160); $i += 40) { "::notice title=Times $i::" + (($lines[$i..($i + 39)] -join "`n").Replace('%', '%25').Replace("`n", '%0A')) }
