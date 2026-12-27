@@ -42,22 +42,21 @@ internal static class Program
         var children = new List<nint>();
         Native.EnumChildWindows(handle, (w, _) => { children.Add(w); return true; }, 0);
         Console.WriteLine($"windows inside: {children.Count}, visible: {children.Count(Native.IsWindowVisible)}, of other processes: {children.Count(w => Owner(w) != pid)}");
-        for (int i = 0; i < 5; i++) Time("answer of the window to an empty message", () => Native.SendMessageTimeout(handle, 0, 0, 0, 0, 60000, out _) == 0 ? -1 : 1);
+        for (int i = 0; i < 3; i++) Time("answer of the window to an empty message", () => Native.SendMessageTimeout(handle, 0, 0, 0, 0, 60000, out _) == 0 ? -1 : 1);
 
         // The same search again shows whether the first one only waited for the application to start.
-        for (int i = 0; i < 3; i++) Time("managed: all descendants with the ID", () => window.FindAll(TreeScope.Descendants, id).Count);
-        for (int i = 0; i < 2; i++) Time("managed: first descendant with the ID", () => window.FindFirst(TreeScope.Descendants, id) == null ? 0 : 1);
+        for (int i = 0; i < 2; i++) Time("managed: all descendants with the ID", () => window.FindAll(TreeScope.Descendants, id).Count);
+        Time("managed: first descendant with the ID", () => window.FindFirst(TreeScope.Descendants, id) == null ? 0 : 1);
 
         var native = (INativeAutomation)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("e22ad333-b25f-460c-83d0-0581107395c9"))!)!;
         native.ElementFromHandle(handle, out var root);
         native.CreatePropertyCondition(30011, args[3], out var condition);
         native.CreateTrueCondition(out var all);
-        for (int i = 0; i < 3; i++) Time("native: all descendants with the ID", () => { root.FindAll(4, condition, out var found); return Length(found); });
-        for (int i = 0; i < 2; i++) Time("native: first descendant with the ID", () => { root.FindFirst(4, condition, out var found); return found == null ? 0 : 1; });
+        for (int i = 0; i < 2; i++) Time("native: all descendants with the ID", () => { root.FindAll(4, condition, out var found); return Length(found); });
+        Time("native: first descendant with the ID", () => { root.FindFirst(4, condition, out var found); return found == null ? 0 : 1; });
         Time("native: all descendants", () => { root.FindAll(4, all, out var found); return Length(found); });
-        Time("managed: all descendants", () => window.FindAll(TreeScope.Descendants, Condition.TrueCondition).Count);
 
-        // A search in the window of the control itself, found without automation.
+        Limit.Restart();
         Console.WriteLine("where the managed search spends its time (parts over 300 ms):");
         Drill(window, id, 0);
         return 0;
@@ -70,7 +69,7 @@ internal static class Program
         Console.WriteLine($"{new string(' ', depth * 2)}list of {parts.Count} children: {watch.ElapsedMilliseconds} ms");
         foreach (UI part in parts)
         {
-            if (Limit.Elapsed > TimeSpan.FromMinutes(12)) { Console.WriteLine("stopped after 12 minutes"); return; }
+            if (Limit.Elapsed > TimeSpan.FromSeconds(90)) { Console.WriteLine("stopped after 90 seconds"); return; }
             watch.Restart();
             int count;
             string what;
@@ -138,10 +137,10 @@ internal static class Program
     private static void App(int seconds)
     {
         var form = new System.Windows.Forms.Form { Name = "Big", Width = 900, Height = 700 };
-        for (int p = 0; p < 40; p++)
+        for (int p = 0; p < 20; p++)
         {
             var panel = new System.Windows.Forms.Panel { Name = "panel" + p, Left = p * 20, Width = 100, Height = 500 };
-            for (int c = 0; c < 50; c++) panel.Controls.Add(new System.Windows.Forms.Button { Name = $"button{p}x{c}", Top = c * 10, Height = 10 });
+            for (int c = 0; c < 20; c++) panel.Controls.Add(new System.Windows.Forms.Button { Name = $"button{p}x{c}", Top = c * 10, Height = 10 });
             form.Controls.Add(panel);
         }
         var end = new System.Windows.Forms.Timer { Interval = seconds * 1000, Enabled = true };

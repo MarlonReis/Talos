@@ -3,10 +3,13 @@ on:
   push:
     branches: [test/search-time]
 permissions: {}
+concurrency:
+  group: search-time
+  cancel-in-progress: true
 jobs:
   measure:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 8
     permissions:
       contents: read
     steps:
@@ -21,7 +24,7 @@ jobs:
           dotnet build diagnose/SearchTime -c Release -o out
           $app = Start-Process out/SearchTime.exe -ArgumentList 'app', '1200' -PassThru
           Start-Sleep 8
-          $text = (& out/SearchTime.exe measure SearchTime Big button39x49 2>&1 | Out-String) + "`n" + (& out/SearchTime.exe windows SearchTime 2>&1 | Out-String)
+          $text = (& out/SearchTime.exe measure SearchTime Big button19x19 2>&1 | Out-String) + "`n" + (& out/SearchTime.exe windows SearchTime 2>&1 | Out-String)
           Stop-Process -Id $app.Id
           $text
           $lines = $text -split "`r?`n"
