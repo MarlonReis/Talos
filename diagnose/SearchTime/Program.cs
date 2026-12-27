@@ -45,17 +45,25 @@ internal static class Program
         for (int i = 0; i < 3; i++) Time("answer of the window to an empty message", () => Native.SendMessageTimeout(handle, 0, 0, 0, 0, 60000, out _) == 0 ? -1 : 1);
 
         // The same search again shows whether the first one only waited for the application to start.
-        for (int i = 0; i < 2; i++) Time("managed: all descendants with the ID", () => window.FindAll(TreeScope.Descendants, id).Count);
-        Time("managed: first descendant with the ID", () => window.FindFirst(TreeScope.Descendants, id) == null ? 0 : 1);
+        for (int i = 0; i < 1; i++) Time("managed: all descendants with the ID", () => window.FindAll(TreeScope.Descendants, id).Count);
 
         var native = (INativeAutomation)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("e22ad333-b25f-460c-83d0-0581107395c9"))!)!;
         native.ElementFromHandle(handle, out var root);
         native.CreatePropertyCondition(30011, args[3], out var condition);
         native.CreateTrueCondition(out var all);
-        for (int i = 0; i < 2; i++) Time("native: all descendants with the ID", () => { root.FindAll(4, condition, out var found); return Length(found); });
+        for (int i = 0; i < 1; i++) Time("native: all descendants with the ID", () => { root.FindAll(4, condition, out var found); return Length(found); });
         Time("native: first descendant with the ID", () => { root.FindFirst(4, condition, out var found); return found == null ? 0 : 1; });
         Time("native: all descendants", () => { root.FindAll(4, all, out var found); return Length(found); });
 
+        var visible = children.Where(Native.IsWindowVisible).ToList();
+        foreach (var group in children.GroupBy(ClassOf).OrderByDescending(g => g.Count()).Take(12)) Console.WriteLine($"  {group.Count()} windows of class {group.Key}, visible: {group.Count(Native.IsWindowVisible)}");
+        var sample = visible.Take(200).ToList();
+        Time($"IDs of {sample.Count} visible windows, one by one", () => sample.Count(w => IdOf(w) == args[3]));
+        Time($"IDs of {sample.Count} visible windows, 8 at a time", () => sample.AsParallel().WithDegreeOfParallelism(8).Count(w => IdOf(w) == args[3]));
+        Time($"IDs of all {visible.Count} visible windows, 8 at a time", () => visible.AsParallel().WithDegreeOfParallelism(8).Count(w => IdOf(w) == args[3]));
+        // Each window without the windows inside it: the parts that a search could read at the same time.
+        Time("managed: subtrees of the children, 8 at a time", () => window.FindAll(TreeScope.Children, Condition.TrueCondition).Cast<UI>().ToList()
+            .AsParallel().WithDegreeOfParallelism(8).Sum(part => part.FindAll(TreeScope.Subtree, id).Count));
         Limit.Restart();
         Console.WriteLine("where the managed search spends its time (parts over 300 ms):");
         Drill(window, id, 0);
@@ -85,6 +93,9 @@ internal static class Program
             catch (Exception e) { Console.WriteLine($"{new string(' ', depth * 2)}- {watch.ElapsedMilliseconds} ms, {e.GetType().Name}"); }
         }
     }
+
+    private static string ClassOf(nint window) { var name = new StringBuilder(256); Native.GetClassName(window, name, name.Capacity); return name.ToString(); }
+    private static string IdOf(nint window) { try { return UI.FromHandle(window).Current.AutomationId; } catch (Exception) { return ""; } }
 
     private static string Describe(UI part)
     {
