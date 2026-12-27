@@ -310,14 +310,14 @@ public sealed class DriverPatternTests
             process.Refresh();
             nint window = process.MainWindowHandle;
             var until = DateTime.UtcNow.AddSeconds(20);
-            while (EmbeddedWindows.In(window, process.Id).Count < 2)
+            while (EmbeddedWindows.In(window, process.Id).Count < 3)
             {
                 if (DateTime.UtcNow > until) Assert.Fail("The other process never appeared.");
                 await Task.Delay(50, TestContext.CancellationToken);
             }
             await Task.Delay(500, TestContext.CancellationToken);
 
-            Assert.HasCount(2, EmbeddedWindows.In(window, process.Id), "The hidden one and the controls of the guest are not listed.");
+            Assert.HasCount(3, EmbeddedWindows.In(window, process.Id), "The hidden one and the controls of the guest are not listed.");
             Assert.AreEqual(Probe.Complete, await Try(Operation.Display, "#Near"));
             Assert.AreEqual(Probe.Complete, await Try(Operation.Display, "#Outer"));
             Assert.AreEqual(Probe.Complete, await Try(Operation.Display, "#Near", new Scope("#Outer", false)));
@@ -333,7 +333,7 @@ public sealed class DriverPatternTests
                 if (frame.Bgra[at] == 0 && frame.Bgra[at + 1] == 0 && frame.Bgra[at + 2] == 0) black++;
             }
             Assert.AreEqual(0, red, "Nothing of the other process may be seen.");
-            Assert.IsGreaterThanOrEqualTo(150 * 150, black);
+            Assert.IsGreaterThanOrEqualTo(150 * 150 + 40 * 40, black);
         }
         finally { if (!process.HasExited) process.Kill(true); }
     }

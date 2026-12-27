@@ -39,7 +39,7 @@ internal static class Program
             outer.Controls.Add(new Button { Name = "Near", Text = "Near", Left = 210, Top = 10 });
             form.Controls.Add(outer);
             form.Controls.Add(new Button { Name = "Far", Text = "Far", Left = 340, Top = 20 });
-            form.Shown += (_, _) => System.Diagnostics.Process.Start(Environment.ProcessPath!, ["guest", place.Handle.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
+            form.Shown += (_, _) => System.Diagnostics.Process.Start(Environment.ProcessPath!, ["guest", place.Handle.ToString(System.Globalization.CultureInfo.InvariantCulture), form.Handle.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
             Application.Run(form);
             return 0;
         }
@@ -74,7 +74,9 @@ internal static class Program
             seen.Controls.Add(new TextBox { Name = "Far", Text = "typed", Left = 10, Top = 60 });
             using var empty = new Guest(place) { Name = "Empty", Left = 180, Top = 180, Width = 0, Height = 0 };
             using var hidden = new Guest(place) { Name = "Hidden", Left = 160, Width = 30, Height = 150, Visible = false };
+            using var direct = new Guest(nint.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture)) { Name = "Direct", Left = 340, Top = 100, Width = 40, Height = 40, BackColor = System.Drawing.Color.Red };
             seen.CreateControl();
+            direct.CreateControl();
             empty.CreateControl();
             _ = hidden.Handle;
             Application.Run();
