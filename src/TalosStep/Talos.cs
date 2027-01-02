@@ -120,6 +120,8 @@ public sealed class SuiteBuilder
     private IPlanExecutor? _executor;
     /// <summary>The sessions of the caller, or null.</summary>
     private IUiSessionFactory? _sessions;
+    /// <summary>The sessions that replace the desktop outside Windows, or null.</summary>
+    private IUiSessionFactory? _portable;
     /// <summary>The wait strategy of the caller, or null for the default one.</summary>
     private IWaitStrategy? _wait;
     /// <summary>The command-line arguments of the application.</summary>
@@ -224,6 +226,33 @@ public sealed class SuiteBuilder
     /// </example>
     public SuiteBuilder WithSessions(IUiSessionFactory sessions){_sessions=sessions;return this;}
 
+    /// <summary>
+    /// Runs the plans against sessions of your own on Linux and macOS, where no desktop application can open. On Windows it changes
+    /// nothing, and the real application is used.
+    /// </summary>
+    /// <param name="sessions">Opens one session for each attempt, for example an application that lives in memory.</param>
+    /// <returns>This builder.</returns>
+    /// <remarks>
+    /// The application path is not checked outside Windows. <see cref="WithSessions"/> and <see cref="WithExecutor"/> are stronger: they
+    /// apply on every system. <b>Tip:</b> These runs check the features and the steps, but not the real window.
+    /// </remarks>
+    public SuiteBuilder OutsideWindows(IUiSessionFactory sessions)=>OutsideWindows(sessions,OperatingSystem.IsWindows());
+
+    /// <summary>The same rule with the system as an argument, so both answers can be tested on any system.</summary>
+    /// <param name="sessions">Opens one session for each attempt.</param>
+    /// <param name="windows">True when the tests run on Windows.</param>
+    /// <returns>This builder.</returns>
+    internal SuiteBuilder OutsideWindows(IUiSessionFactory sessions,bool windows)
+    {
+        _portable=windows ? null : sessions;
+        return this;
+    }
+
+    /// <summary>Completes a relative application path. An absolute path does not change.</summary>
+    /// <param name="folder">The folder of the test program.</param>
+    /// <returns>This builder.</returns>
+    internal SuiteBuilder From(string folder)=>_settings.Application is {Length:>0} path ? Application(Path.Combine(folder,path)) : this;
+
     /// <summary>Replaces the pause between two queries. The default waits the poll interval every time.</summary>
     /// <param name="wait">Chooses each pause. It can only be shorter than the poll interval.</param>
     /// <returns>This builder, so calls can be chained.</returns>
@@ -295,11 +324,15 @@ public sealed class SuiteBuilder
     private Suite Create(bool attach)
     {
         if(_executor!=null && _sessions!=null) throw new InvalidOperationException("Choose either an executor or sessions, not both.");
-        _settings.Validate(attach,_executor!=null || _sessions!=null);
+        // Sessions that only replace the desktop do not need the program, so its path is not checked.
+        bool replaced=_portable!=null && _executor==null && _sessions==null;
+        var sessions=replaced ? _portable : _sessions;
+        var settings=replaced ? _settings with {Application=null} : _settings;
+        settings.Validate(attach,_executor!=null || sessions!=null);
         if(attach && _lifecycle!=null) throw new ArgumentException("An attached process cannot own a launch plan.");
         if(_executor!=null) return new(_settings,_executor);
         var observer=EventSender.From(Environment.GetEnvironmentVariable(EventSender.Variable),[.._masks]);
-        if(_sessions!=null) return new(_settings,new PlanRunner(_sessions,_settings.ToLimits(),_time,_wait) {Observer=observer});
+        if(sessions!=null) return new(settings,new PlanRunner(sessions,settings.ToLimits(),_time,_wait) {Observer=observer});
         var lifecycle=_lifecycle??ApplicationLifecycle.Configure().Timeouts(TimeSpan.FromMilliseconds(_settings.AttemptTimeoutMs),
             TimeSpan.FromSeconds(30),TimeSpan.FromSeconds(15)).Build();
         return new(_settings,DesktopBackends.Resolve().Create(
@@ -432,6 +465,12 @@ public sealed class BusinessPlan : IExecutable
     /// <param name="step">Adds the checks. It runs at once, while the plan is built.</param>
     /// <exception cref="InvalidOperationException">The plan already ran.</exception>
     public void Check(StepOrigin origin,Action<IAssertions> step)=>step(new Assertions(_plan,origin));
+
+    /// <summary>Adds the actions and checks of one step of a feature file.</summary>
+    /// <param name="origin">Where the step came from.</param>
+    /// <param name="step">Adds the commands.</param>
+    internal void Use(StepOrigin origin,Action<IScreen> step)=>step(new Screen(_plan,origin));
+
     /// <inheritdoc/>
     public Task<RunResult> RunAsync(CancellationToken cancellationToken=default)=>_plan.RunAsync(true,cancellationToken);
     /// <inheritdoc/>

@@ -270,6 +270,12 @@ public interface IUiActions : IActions<IUiActions> { }
 /// <summary>The checks allowed inside <c>Then</c>. Actions are not offered here, so a check can never change the application.</summary>
 public interface IAssertions : IChecks<IAssertions> { }
 
+/// <summary>
+/// The screen inside a <c>Given</c> or <c>When</c> of <see cref="FeatureSteps"/>. It offers actions and checks, because a <c>Given</c>
+/// often waits for the screen before it types.
+/// </summary>
+public interface IScreen : IActions<IScreen>,IChecks<IScreen> { }
+
 /// <summary>A finished plan. It can run once.</summary>
 /// <remarks>
 /// <para>Which method to choose:</para>
@@ -547,6 +553,11 @@ internal sealed class Actions(Plan plan,StepOrigin origin,Scope[] parents) : Com
 /// <param name="plan">Receives the commands.</param>
 /// <param name="origin">The origin of the commands.</param>
 internal sealed class Assertions(Plan plan,StepOrigin origin) : Commands<IAssertions>(plan,origin,[]),IAssertions { }
+
+/// <summary>Offers actions and checks together, for one step of a feature file.</summary>
+/// <param name="plan">Receives the commands.</param>
+/// <param name="origin">The origin of the commands.</param>
+internal sealed class Screen(Plan plan,StepOrigin origin) : Commands<IScreen>(plan,origin,[]),IScreen { }
 
 /// <summary>Offers actions and checks together, and runs the plan.</summary>
 internal sealed class Direct : Commands<IDirect>,IDirect

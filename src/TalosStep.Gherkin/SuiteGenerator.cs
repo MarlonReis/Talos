@@ -44,19 +44,15 @@ public static class SuiteGenerator
         foreach(var file in featureFiles.OrderBy(Path.GetFileName,StringComparer.Ordinal))
         {
             string name=Path.GetFileName(file);
-            string stem=Identifier(Path.GetFileNameWithoutExtension(file));
-            string suite=(stem.Length==0 || char.IsDigit(stem[0]) ? "_" : "")+stem+"FeatureTests";
+            string suite=ClassName(file)+"FeatureTests";
             if(!classes.Add(suite)) throw new InvalidDataException($"Two feature files produce the class {suite}.");
             text.Append("[TestClass]\npublic sealed partial class ").Append(suite).Append(" : ").Append(baseType).Append("\n{\n");
             var methods=new HashSet<string>(StringComparer.Ordinal);
             foreach(var item in FeatureReader.Read(file))
             {
                 if(!ids.Add(item.Id)) throw new InvalidDataException("Duplicate test ID: "+item.Id);
-                string method="Case_"+Identifier(item.Id);
-                if(!methods.Add(method)) throw new InvalidDataException($"Two case IDs produce the method {method}.");
-                text.Append("    [TestMethod]\n    [Description(").Append(Literal(item.Title)).Append(")]\n");
-                foreach(var tag in item.Tags.Append(item.Id).Distinct())
-                    text.Append("    [TestCategory(").Append(Literal(tag)).Append(")]\n");
+                string method=Method(item,methods);
+                Describe(text,item);
                 text.Append("    public System.Threading.Tasks.Task ").Append(method).Append("() => RunCaseAsync(")
                     .Append(Literal(name)).Append(", ").Append(Literal(item.Id)).Append(");\n");
                 count++;
@@ -65,6 +61,36 @@ public static class SuiteGenerator
         }
         if(count==0) throw new InvalidDataException("No scenarios found.");
         return text.ToString();
+    }
+
+    /// <summary>Chooses the name of a test method.</summary>
+    /// <param name="item">The case.</param>
+    /// <param name="methods">The names that the class already has. The new one is added.</param>
+    /// <returns>The name.</returns>
+    /// <exception cref="InvalidDataException">Another case has the same name.</exception>
+    internal static string Method(ScenarioCase item,HashSet<string> methods)
+    {
+        string method="Case_"+Identifier(item.Id);
+        return methods.Add(method) ? method : throw new InvalidDataException($"Two case IDs produce the method {method}.");
+    }
+
+    /// <summary>Writes the attributes of a test method.</summary>
+    /// <param name="text">Receives the source.</param>
+    /// <param name="item">The case.</param>
+    internal static void Describe(StringBuilder text,ScenarioCase item)
+    {
+        text.Append("    [TestMethod]\n    [Description(").Append(Literal(item.Title)).Append(")]\n");
+        foreach(var tag in item.Tags.Append(item.Id).Distinct())
+            text.Append("    [TestCategory(").Append(Literal(tag)).Append(")]\n");
+    }
+
+    /// <summary>Turns a file name into the name of a class.</summary>
+    /// <param name="file">The path of a feature file.</param>
+    /// <returns>A C# identifier.</returns>
+    internal static string ClassName(string file)
+    {
+        string stem=Identifier(Path.GetFileNameWithoutExtension(file));
+        return (stem.Length==0 || char.IsDigit(stem[0]) ? "_" : "")+stem;
     }
 
     /// <summary>Writes the file only when the text changed, so an unchanged feature set does not force a recompile.</summary>
@@ -87,5 +113,5 @@ public static class SuiteGenerator
     /// <summary>JSON escaping is a valid C# string literal and keeps the output ASCII.</summary>
     /// <param name="value">The text to quote.</param>
     /// <returns>The text with its quotation marks.</returns>
-    private static string Literal(string value) => JsonSerializer.Serialize(value);
+    internal static string Literal(string value) => JsonSerializer.Serialize(value);
 }

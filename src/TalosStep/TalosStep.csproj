@@ -13,6 +13,7 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="TalosStep.Windows" />
+    <InternalsVisibleTo Include="TalosStep.MSTest" />
     <InternalsVisibleTo Include="TalosStep.Windows.Tests" />
     <InternalsVisibleTo Include="TalosStep.Core.Tests" />
   </ItemGroup>

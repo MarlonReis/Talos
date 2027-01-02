@@ -103,9 +103,9 @@
       "talosstep": {
         "type": "Project",
         "dependencies": {
-          "TalosStep.Core": "[0.1.0, )",
-          "TalosStep.Gherkin": "[0.1.0, )",
-          "TalosStep.Lifecycle": "[0.1.0, )"
+          "TalosStep.Core": "[0.3.0, )",
+          "TalosStep.Gherkin": "[0.3.0, )",
+          "TalosStep.Lifecycle": "[0.3.0, )"
         }
       },
       "talosstep.core": {
@@ -121,14 +121,15 @@
         "type": "Project",
         "dependencies": {
           "MSTest.TestFramework": "[4.5.3, )",
-          "TalosStep.Core": "[0.1.0, )",
-          "TalosStep.Gherkin": "[0.1.0, )"
+          "TalosStep": "[0.3.0, )",
+          "TalosStep.Core": "[0.3.0, )",
+          "TalosStep.Gherkin": "[0.3.0, )"
         }
       },
       "talosstep.windows": {
         "type": "Project",
         "dependencies": {
-          "TalosStep": "[0.1.0, )"
+          "TalosStep": "[0.3.0, )"
         }
       }
     }

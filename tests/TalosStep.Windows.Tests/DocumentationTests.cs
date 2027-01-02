@@ -53,7 +53,7 @@ public sealed class DocumentationTests
     {
         var types=new[] { typeof(Talos),typeof(SuiteBuilder),typeof(EvidenceBuilder),typeof(Suite),typeof(IExecutable),
             typeof(IUiActions),typeof(IAssertions),typeof(IScenarioStart),typeof(IGiven),typeof(IWhen),typeof(IThen),
-            typeof(IActions<>),typeof(IChecks<>),typeof(ConsolePlan),typeof(BusinessPlan),typeof(LifecycleBuilder),
+            typeof(IActions<>),typeof(IChecks<>),typeof(FeatureSteps),typeof(ConsolePlan),typeof(BusinessPlan),typeof(LifecycleBuilder),
             typeof(ApplicationLifecycle),typeof(ReadinessBuilder),typeof(SetupBuilder),typeof(TeardownBuilder) };
         var actual=types.SelectMany(type=>type.GetMethods(System.Reflection.BindingFlags.DeclaredOnly |
             System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static)

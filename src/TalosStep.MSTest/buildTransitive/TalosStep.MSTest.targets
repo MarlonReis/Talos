@@ -1,6 +1,7 @@
 <Project>
   <!--
-    Creates one MSTest class for each feature file, before the compiler runs.
+    Creates one MSTest class for each feature file, before the compiler runs. A feature with its own code, such as Discount.feature with
+    Discount.cs in the same folder, needs no property at all.
 
     Property                          Default                                    Meaning
     TalosStepGenerateSuites           true                                       False turns the generator off.
@@ -9,6 +10,7 @@
     TalosStepSuiteNamespace           $(RootNamespace)                           The namespace of the generated classes.
     TalosStepSuiteBaseType            global::TalosStep.MSTest.FeatureSuite      The base class. Use your own subclass to share one RunCaseAsync.
     TalosStepSuiteFile                obj/.../TalosStep.FeatureSuites.g.cs       The generated file.
+    TalosStepPairedSuiteFile          obj/.../TalosStep.FeatureTests.g.cs        The generated file of the features with their own code.
     TalosStepGeneratorPath            the copy inside this package               The generator to run.
   -->
   <PropertyGroup>
@@ -31,6 +33,7 @@
     <PropertyGroup>
       <TalosStepSuiteNamespace Condition="'$(TalosStepSuiteNamespace)' == ''">$(RootNamespace)</TalosStepSuiteNamespace>
       <TalosStepSuiteFile Condition="'$(TalosStepSuiteFile)' == ''">$(IntermediateOutputPath)TalosStep.FeatureSuites.g.cs</TalosStepSuiteFile>
+      <TalosStepPairedSuiteFile Condition="'$(TalosStepPairedSuiteFile)' == ''">$(IntermediateOutputPath)TalosStep.FeatureTests.g.cs</TalosStepPairedSuiteFile>
       <_TalosStepRequest>$(IntermediateOutputPath)TalosStep.FeatureSuites.request</_TalosStepRequest>
       <_TalosStepStamp>$(IntermediateOutputPath)TalosStep.FeatureSuites.stamp</_TalosStepStamp>
       <_TalosStepHost>$(DOTNET_HOST_PATH)</_TalosStepHost>
@@ -40,7 +43,12 @@
       <_TalosStepLine Include="output=$(TalosStepSuiteFile)" />
       <_TalosStepLine Include="namespace=$(TalosStepSuiteNamespace)" />
       <_TalosStepLine Include="base=$(TalosStepSuiteBaseType)" />
+      <_TalosStepLine Include="pairs=$(TalosStepPairedSuiteFile)" />
       <_TalosStepLine Include="@(TalosStepFeature->'feature=%(FullPath)')" />
+      <_TalosStepLine Include="@(Compile->'source=%(FullPath)')" />
+      <!-- The code next to each feature. A change in it can change the name of its class. -->
+      <_TalosStepSibling Include="@(TalosStepFeature->'%(RootDir)%(Directory)%(Filename).cs')" />
+      <_TalosStepCode Include="@(_TalosStepSibling)" Condition="Exists('%(FullPath)')" />
     </ItemGroup>
     <!-- Names travel in this file and never on a command line. It changes when a feature is added, removed or renamed. -->
     <WriteLinesToFile File="$(_TalosStepRequest)" Lines="@(_TalosStepLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
@@ -48,7 +56,7 @@
 
   <Target Name="TalosStepGenerateFeatureSuites" DependsOnTargets="TalosStepPrepareSuites"
           Condition="'$(TalosStepGenerateSuites)' == 'true' And '@(TalosStepFeature)' != ''"
-          Inputs="@(TalosStepFeature);$(_TalosStepRequest);$(TalosStepGeneratorPath)" Outputs="$(_TalosStepStamp)">
+          Inputs="@(TalosStepFeature);@(_TalosStepCode);$(_TalosStepRequest);$(TalosStepGeneratorPath)" Outputs="$(_TalosStepStamp)">
     <!-- The generator reports a problem as "file(line,column): error TALOSSTEP001: text", which MSBuild and the editors understand. -->
     <Exec Command="&quot;$(_TalosStepHost)&quot; &quot;$(TalosStepGeneratorPath)&quot; &quot;$(_TalosStepRequest)&quot;"
           WorkingDirectory="$(MSBuildProjectDirectory)" StandardOutputImportance="low" IgnoreExitCode="true">
@@ -63,9 +71,9 @@
   <Target Name="TalosStepAddFeatureSuites" BeforeTargets="CoreCompile" DependsOnTargets="TalosStepGenerateFeatureSuites"
           Condition="'$(TalosStepGenerateSuites)' == 'true' And '@(TalosStepFeature)' != ''">
     <ItemGroup>
-      <Compile Remove="$(TalosStepSuiteFile)" />
-      <Compile Include="$(TalosStepSuiteFile)" />
-      <FileWrites Include="$(TalosStepSuiteFile);$(_TalosStepRequest);$(_TalosStepStamp)" />
+      <Compile Remove="$(TalosStepSuiteFile);$(TalosStepPairedSuiteFile)" />
+      <Compile Include="$(TalosStepSuiteFile);$(TalosStepPairedSuiteFile)" />
+      <FileWrites Include="$(TalosStepSuiteFile);$(TalosStepPairedSuiteFile);$(_TalosStepRequest);$(_TalosStepStamp)" />
     </ItemGroup>
   </Target>
 </Project>

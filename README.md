@@ -766,6 +766,52 @@ if ($LASTEXITCODE -ne 0) { throw 'The script check failed.' }
 
 At this level, the steps of a test live in an English `.feature` file that business people can read and review. TalosStep turns every scenario into an MSTest test during the build.
 
+### The short way: one `.feature`, one `.cs`
+
+Reference `TalosStep.MSTest` (and `TalosStep.Windows` on Windows). Each feature file has one code file with the same name in the same folder. The name connects them, so there is no list to keep.
+
+```text
+MyApp.Tests/
+  Setup.cs                 once for each project
+  Features/
+    Validation.feature     what to test
+    Validation.cs          how to do it
+```
+
+```cs
+public class Validation : FeatureTest
+{
+    protected override void Steps(FeatureSteps steps) => steps
+        .Given("the file is {string}",  (screen, file) => screen.Fill("#XmlPath", file))
+        .When("I validate the file",    screen => screen.Click("#Validate"))
+        .Then("I see {string}",         (screen, text) => screen.ShouldDisplay(text));
+}
+```
+
+```cs
+public class Setup : TalosSetup
+{
+    protected override void Configure(SuiteBuilder suite) => suite
+        .Application("PayrollDemo.exe")          // starts at the folder of the test program
+        .MainWindow("XML Validator")
+        .Evidence(evidence => evidence.ScreenshotOnFailure());
+}
+```
+
+| In the `.feature` | In the `.cs` |
+|---|---|
+| `And`, `But` | The same method as the step before them |
+| A text in quotation marks, a whole number | `{string}`, `{int}` |
+| `<placeholder>` of a Scenario Outline | Nothing special. Each row arrives with its values already in the sentence |
+| A table below a step | `GivenEachRow`, `WhenEachRow` or `ThenEachRow`, which run once for each row: `(screen, row) => screen.ShouldDisplay(row["message"])` |
+| A Doc String | One more value, after the values of the sentence |
+
+The sentences belong only to their own feature, so two files can use the same sentence for different things. A feature without code stops the build with the name and the folder of the file to create. A sentence without a step fails its test, before the application opens, with the line of code ready to paste. A step that no sentence uses gives a warning in the build. On Linux and macOS, `.OutsideWindows(sessions)` in the setup runs the same features against an application in memory.
+
+### The long way: your own base class
+
+The rest of this level builds the same connection by hand with `Bindings<T>`. Use it when several features must share their steps or when a step needs its own context. Both ways can live in one project.
+
 **1. Write the feature** in the `support` folder. This is the real XML suite, `support/XmlValidation.feature`:
 
 ```gherkin
