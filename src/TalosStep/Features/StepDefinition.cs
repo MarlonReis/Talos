@@ -53,8 +53,9 @@ internal sealed class StepDefinition
     /// <returns>The values, in order.</returns>
     internal StepValue[] Read(Gherkin.Step step)
     {
-        var values=_pattern.Match(step.Text).Groups.Values.Skip(1).Select(group=>new StepValue(group.Value));
-        return step.Document is { } document ? [..values,new StepValue(document.Text)] : [..values];
+        var values=_pattern.Match(step.Text).Groups.Values.Skip(1).Select(group=>new StepValue(group.Value)).ToList();
+        if(step.Document is { } document) values.Add(new StepValue(document.Text));
+        return [..values];
     }
 
     /// <summary>Adds the commands of the step to a plan, once or once for each row.</summary>

@@ -79,8 +79,9 @@ internal sealed class FeatureBook
     /// <exception cref="FeatureProblem">The code of a step failed.</exception>
     internal void AddTo(BusinessPlan plan,ScenarioCase item,IReadOnlyList<(Step Sentence,StepDefinition Step)> bound)
     {
-        foreach(var (sentence,step) in bound)
+        foreach(var pair in bound)
         {
+            var (sentence,step)=pair;
             var origin=new StepOrigin(sentence.Phase,sentence.Text,sentence.Origin.File,sentence.Origin.Line,item.Example?.Line,item.Origin.Line);
             try {step.AddTo(plan,origin,sentence);}
             catch(Exception failure) {throw new FeatureProblem($"{Place(sentence)}{Environment.NewLine}The step in {_code}, line {step.Line}, failed: {failure.Message}",failure);}

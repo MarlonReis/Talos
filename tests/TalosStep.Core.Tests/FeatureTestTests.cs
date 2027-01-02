@@ -78,6 +78,16 @@ public sealed class FeatureTestTests
     }
 
     [TestMethod]
+    public async Task Run_AnExampleOfAnOutline_KnowsTheLineOfTheSentenceAndTheLineOfItsRow()
+    {
+        const string outline = "Feature: Shop\nScenario Outline: Prices\nWhen I pay <total>\nExamples:\n| caseId | total |\n| S-0 | 5 |\n| S-1 | 9 |\n";
+        var session = InMemorySession.Immediate();
+        await Execute(new RecordingContext(), FeatureTest.Read(new Code(s => s.When("I pay {int}", (screen, total) => screen.Fill("#Total", total))), "Shop.feature", outline), session);
+        Assert.AreEqual("When Fill #Total 9", Shown(session.Seen).Single());
+        Assert.AreEqual(new StepOrigin("When", "I pay 9", "Shop.feature", 3, 7, 2), session.Seen[0].Origin);
+    }
+
+    [TestMethod]
     public async Task Run_EveryNumberOfValuesInEveryPhase_ReachesTheRightNames()
     {
         var lines = new List<string>();
@@ -352,7 +362,10 @@ public sealed class TalosSetupTests
         var executor = new PlanRunner(new InMemorySessions(main), new RunLimits(), TimeProvider.System);
         await Talos.Configure().OutsideWindows(new InMemorySessions(spare), false).WithExecutor(executor).Build().Direct().Click("#C").RunAsync();
         Assert.AreEqual((1, 2), (spare.Calls(Operation.Click), main.Calls(Operation.Click)));
-        if (!OperatingSystem.IsWindows()) Assert.IsNotNull(Talos.Configure().OutsideWindows(new InMemorySessions(spare)).Build());
+        // The public method asks the system. On Windows the desktop stays, so only the other systems can build without an application.
+        var chosen = Talos.Configure().OutsideWindows(new InMemorySessions(spare));
+        if (OperatingSystem.IsWindows()) Assert.ThrowsExactly<ArgumentException>(() => chosen.Build());
+        else Assert.IsNotNull(chosen.Build());
     }
 }
 
