@@ -29,15 +29,17 @@ Use English for every framework-owned name and message, from private fields to p
 | Configure the lifecycle | `ApplicationLifecycle.Configure`, `BeforeLaunch`, `AfterExit`, `UseBash`, `Timeouts`, `Build`, `RunAsync` |
 | Run commands and wait | `Run`, `Start`, `WaitFor`, `WaitForWindow`, `WaitUntil` |
 | Follow a run | `IRunObserver`, `Observe`, `RunEvent`, `RunEventKind`, `PhaseEvent`, `PlanRunner.Observer`, `LifecycleCause.Of` |
+| Write a feature and its code | `FeatureTest`, `Steps`, `FeatureSteps`, `Given`, `When`, `Then`, `GivenEachRow`, `WhenEachRow`, `ThenEachRow`, `StepValue`, `StepRow`, `IScreen` |
+| Configure a project once | `TalosSetup`, `Configure`, `OutsideWindows` |
 | Connect to MSTest | `FeatureSuite`, `RunCaseAsync`, `Load`, `MsTestEvidence.Attach` |
 
 ## Build and template names
 
-MSBuild properties and items of `TalosStep.MSTest` start with `TalosStep`: `TalosStepGenerateSuites`, `TalosStepEnableDefaultFeatures`, `TalosStepCopyFeatures`, `TalosStepSuiteNamespace`, `TalosStepSuiteBaseType`, `TalosStepSuiteFile`, `TalosStepGeneratorPath` and the item `TalosStepFeature`. Build errors use `TALOSSTEP` and three digits. The template is `talosstep-uitest`, and its options are `application`, `windowTitle`, `screenshotOnFailure`, `videoOnFailure`, `sampleFeature` and `lifecycle`.
+MSBuild properties and items of `TalosStep.MSTest` start with `TalosStep`: `TalosStepGenerateSuites`, `TalosStepEnableDefaultFeatures`, `TalosStepCopyFeatures`, `TalosStepSuiteNamespace`, `TalosStepSuiteBaseType`, `TalosStepSuiteFile`, `TalosStepPairedSuiteFile`, `TalosStepGeneratorPath` and the item `TalosStepFeature`. Build errors use `TALOSSTEP` and three digits. The template is `talosstep-uitest`, and its options are `application`, `windowTitle`, `screenshotOnFailure`, `videoOnFailure`, `sampleFeature` and `lifecycle`.
 
 ## Public API inventory
 
-[`fluent-api.txt`](fluent-api.txt) is the inventory of the public fluent surface. Each line is `Type.Method(parameterNames)` with parameter names, so a rename of a named argument is a breaking change too. It lists 87 signatures across 18 types: `Talos`, `SuiteBuilder`, `Suite`, `EvidenceBuilder`, `BusinessPlan`, `ConsolePlan`, the staged interfaces (`IActions`, `IChecks`, `IExecutable`, `IScenarioStart`, `IGiven`, `IWhen`, `IThen`) and the lifecycle builders (`ApplicationLifecycle`, `LifecycleBuilder`, `SetupBuilder`, `ReadinessBuilder`, `TeardownBuilder`).
+[`fluent-api.txt`](fluent-api.txt) is the inventory of the public fluent surface. Each line is `Type.Method(parameterNames)` with parameter names, so a rename of a named argument is a breaking change too. It lists 116 signatures across 21 types: `Talos`, `FeatureSteps`, `SuiteBuilder`, `Suite`, `EvidenceBuilder`, `BusinessPlan`, `ConsolePlan`, the staged interfaces (`IActions`, `IChecks`, `IExecutable`, `IScenarioStart`, `IGiven`, `IWhen`, `IThen`) and the lifecycle builders (`ApplicationLifecycle`, `LifecycleBuilder`, `SetupBuilder`, `ReadinessBuilder`, `TeardownBuilder`).
 
 `CheckNamedArgumentsAndStagedContracts` compares the compiled public surface with this file and fails on any difference. To change the API on purpose, edit the code and this file in the same change and describe the break for consumers. Do not add aliases.
 

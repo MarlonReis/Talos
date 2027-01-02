@@ -98,6 +98,12 @@ The package `TalosStep.MSTest` has a `buildTransitive` target that runs that too
 | Interface segregation | `IStepBinder<T>` has one method. A runner does not see how definitions are registered | A runner that only binds works with any registry |
 | Dependency inversion | `FeaturePipeline` receives its four stages. `FeatureSuite` receives the file and the ID from the generated method and decides how a case runs | Hand-built tokens parse without the lexer. The generated classes need no parser |
 
+### A feature with its own code
+
+`FeaturePairs` connects `Discount.feature` with the class `Discount` of `Discount.cs` in the same folder. It searches the code only for its namespace and its class. Each pair gives one generated class that holds the text of the feature and calls `FeatureTest.RunAsync<Discount>`. The text is in the class, so two folders can use one file name and the output folder needs no copy. A feature without code is an error unless the project chose a base class or wrote the other half of the generated class. Those projects get the same output as before.
+
+`FeatureSteps` records the steps, `StepDefinition` matches one sentence, and `FeatureBook` joins both and writes every message. Steps are found before the settings are read, so a mistake never opens an application. `TalosSetup` is found once in the test assembly. `Given` and `When` get an `IScreen` with actions and checks, and `Then` gets `IAssertions`, so a check still cannot change the application. The output of a test shows the sentences of the feature file. Evidence files still do not.
+
 Reading never starts an application. A step is matched only against registered patterns and is never compiled, evaluated or passed to a shell. A malformed file stops the build with its file, line and column. The generator output depends only on the files, so a second run gives the same text, and an unchanged output file is not rewritten.
 
 ## Evidence capture, storage and retention
