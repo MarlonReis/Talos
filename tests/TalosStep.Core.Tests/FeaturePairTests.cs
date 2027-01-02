@@ -117,6 +117,33 @@ public sealed class FeaturePairTests
     }
 
     [TestMethod]
+    public void Build_AStepThatNoSentenceUses_WarnsAtItsLineAndStillCreatesTheTests()
+    {
+        using var project = new Project();
+        project.Write("Order.feature", "Feature: F\nScenario: S\nGiven a \"b\" \\ c\nWhen I add 2\nThen see\n| a |\n| 1 |");
+        string code = project.Write("Order.cs", Usings + """
+            public class Order : FeatureTest
+            {
+                protected override void Steps(FeatureSteps steps) => steps
+                    .Given("a \"b\" \\ c", screen => screen.Click("#A"))
+                    .When("I add {int}", (screen, n) => screen.Click("#A"))
+                    // .When("I left this here", screen => screen.Click("#A"))
+                    .Given("I add {int}", (screen, n) => screen.Click("#A"))
+                    .ThenEachRow("see", (screen, row) => screen.ShouldDisplay("A"))
+                    .Then("a \"lost\" {string}", (screen, text) => screen.ShouldDisplay(text));
+            }
+            """);
+        var (exit, lines) = project.Build();
+        Assert.AreEqual(0, exit);
+        CollectionAssert.AreEqual(new[]
+        {
+            code + "(9,9): warning TALOSSTEP007: No sentence of Order.feature uses this step: Given I add {int}. Remove the step or correct its sentence.",
+            code + "(11,9): warning TALOSSTEP007: No sentence of Order.feature uses this step: Then a \"lost\" {string}. Remove the step or correct its sentence."
+        }, lines);
+        Assert.AreEqual(1, Tests(Compile(project.Sources())).Length);
+    }
+
+    [TestMethod]
     public void Build_AnIdWrittenTwice_IsStillAProblemBetweenPairs()
     {
         using var project = new Project();

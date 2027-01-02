@@ -29,9 +29,7 @@ internal sealed class StepDefinition
     internal StepDefinition(string phase,string sentence,int line,int values,bool eachRow,Action<BusinessPlan,StepOrigin,StepValue[],StepRow?> add)
     {
         (Phase,Sentence,Line,Values,EachRow,_add)=(phase,sentence.Trim(),line,values,eachRow,add);
-        // Only the two placeholders have a meaning. Everything else is compared literally.
-        string pattern=Regex.Escape(Sentence).Replace(@"\{string}","\"([^\"]*)\"",StringComparison.Ordinal).Replace(@"\{int}",@"([+-]?\d+)",StringComparison.Ordinal);
-        _pattern=new(@"\A"+pattern+@"\z",RegexOptions.CultureInvariant);
+        _pattern=Gherkin.StepSentence.Pattern(Sentence);
     }
 
     /// <summary><c>Given</c>, <c>When</c> or <c>Then</c>.</summary>

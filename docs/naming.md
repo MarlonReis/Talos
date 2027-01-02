@@ -39,7 +39,7 @@ MSBuild properties and items of `TalosStep.MSTest` start with `TalosStep`: `Talo
 
 ## Public API inventory
 
-[`fluent-api.txt`](fluent-api.txt) is the inventory of the public fluent surface. Each line is `Type.Method(parameterNames)` with parameter names, so a rename of a named argument is a breaking change too. It lists 116 signatures across 21 types: `Talos`, `FeatureSteps`, `SuiteBuilder`, `Suite`, `EvidenceBuilder`, `BusinessPlan`, `ConsolePlan`, the staged interfaces (`IActions`, `IChecks`, `IExecutable`, `IScenarioStart`, `IGiven`, `IWhen`, `IThen`) and the lifecycle builders (`ApplicationLifecycle`, `LifecycleBuilder`, `SetupBuilder`, `ReadinessBuilder`, `TeardownBuilder`).
+[`fluent-api.txt`](fluent-api.txt) is the inventory of the public fluent surface. Each line is `Type.Method(parameterNames)` with parameter names, so a rename of a named argument is a breaking change too. It lists 116 signatures across 19 types: `Talos`, `FeatureSteps`, `SuiteBuilder`, `Suite`, `EvidenceBuilder`, `BusinessPlan`, `ConsolePlan`, the staged interfaces (`IActions`, `IChecks`, `IExecutable`, `IScenarioStart`, `IGiven`, `IWhen`, `IThen`) and the lifecycle builders (`ApplicationLifecycle`, `LifecycleBuilder`, `SetupBuilder`, `ReadinessBuilder`, `TeardownBuilder`).
 
 `CheckNamedArgumentsAndStagedContracts` compares the compiled public surface with this file and fails on any difference. To change the API on purpose, edit the code and this file in the same change and describe the break for consumers. Do not add aliases.
 

@@ -806,7 +806,7 @@ public class Setup : TalosSetup
 | A table below a step | `GivenEachRow`, `WhenEachRow` or `ThenEachRow`, which run once for each row: `(screen, row) => screen.ShouldDisplay(row["message"])` |
 | A Doc String | One more value, after the values of the sentence |
 
-The sentences belong only to their own feature, so two files can use the same sentence for different things. A feature without code stops the build with the name and the folder of the file to create. A sentence without a step fails its test, before the application opens, with the line of code ready to paste. A step that no sentence uses gives a warning. On Linux and macOS, `.OutsideWindows(sessions)` in the setup runs the same features against an application in memory.
+The sentences belong only to their own feature, so two files can use the same sentence for different things. A feature without code stops the build with the name and the folder of the file to create. A sentence without a step fails its test, before the application opens, with the line of code ready to paste. A step that no sentence uses gives a warning in the build. On Linux and macOS, `.OutsideWindows(sessions)` in the setup runs the same features against an application in memory.
 
 ### The long way: your own base class
 

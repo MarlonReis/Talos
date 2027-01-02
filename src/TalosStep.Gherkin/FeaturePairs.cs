@@ -27,6 +27,10 @@ internal static class FeaturePairs
     /// <summary>The classes of a code file with their first base type.</summary>
     private static readonly Regex _class=new(@"^[^\S\r\n]*(?:(?:public|internal|sealed|partial)\s+)*class\s+([\p{L}_]\w*)(?:\s*:\s*([\w.:]+))?",
         RegexOptions.CultureInvariant|RegexOptions.Multiline);
+    /// <summary>A step method with its sentence as plain text. A text with an escape other than a quotation mark or a backslash does not match.</summary>
+    private static readonly Regex _step=new(@"\.(Given|When|Then)(?:EachRow)?\(\s*""((?:[^""\\]|\\[""\\])+)""",RegexOptions.CultureInvariant);
+    /// <summary>A quotation mark or a backslash inside a C# text.</summary>
+    private static readonly Regex _escape=new(@"\\(.)",RegexOptions.CultureInvariant);
 
     /// <summary>Finds the pairs of a project and reports the features that have no code.</summary>
     /// <param name="features">The full paths of the feature files.</param>
@@ -67,6 +71,31 @@ internal static class FeaturePairs
     /// <returns>The name and the first base type of each class. The base is empty when there is none.</returns>
     private static IEnumerable<(string Name,string Base)> Classes(string text)=>
         _class.Matches(text).Select(match=>(match.Groups[1].Value,match.Groups[2].Value));
+
+    /// <summary>
+    /// Finds the steps of a code file that no sentence of its feature uses. It reads only a sentence written as plain text on the line of its
+    /// method. The test reports the same problem for every other way to write it.
+    /// </summary>
+    /// <param name="pair">A valid pair.</param>
+    /// <returns>One warning for each step.</returns>
+    internal static IEnumerable<string> Unused(FeaturePair pair)
+    {
+        string code=Path.ChangeExtension(pair.Feature,".cs");
+        var sentences=FeatureReader.Read(pair.Feature).SelectMany(item=>item.Steps).Select(step=>(step.Phase,step.Text)).ToHashSet();
+        string[] lines=File.ReadAllLines(code);
+        for(int i=0;i<lines.Length;i++)
+        {
+            if(lines[i].TrimStart().StartsWith("//",StringComparison.Ordinal)) continue;
+            foreach(Match step in _step.Matches(lines[i]))
+            {
+                string phase=step.Groups[1].Value,sentence=_escape.Replace(step.Groups[2].Value,"$1");
+                var pattern=StepSentence.Pattern(sentence);
+                if(!sentences.Any(written=>written.Phase==phase && pattern.IsMatch(written.Text)))
+                    yield return SuiteCommand.Describe(code,i+1,step.Index+1,SuiteCommand.UnusedStep,
+                        $"No sentence of {Path.GetFileName(pair.Feature)} uses this step: {phase} {sentence}. Remove the step or correct its sentence.");
+            }
+        }
+    }
 
     /// <summary>
     /// Creates the test classes of the pairs. Each class holds the text of its feature, so the test program needs no copy of the file and two

@@ -97,6 +97,7 @@ A problem names the file, line and column, so an editor opens it at the right pl
 | `TALOSSTEP004` | The generator could not run |
 | `TALOSSTEP005` | A feature file has no code file next to it |
 | `TALOSSTEP006` | The code file does not have the class with the name of the feature |
+| `TALOSSTEP007` | A warning: no sentence of the feature uses a step of its code |
 
 ## Learn more
 
