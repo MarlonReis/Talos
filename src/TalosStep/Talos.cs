@@ -318,16 +318,24 @@ public sealed class SuiteBuilder
     /// <remarks>With <see cref="Application"/>, only a window of that <c>.exe</c> file is accepted.</remarks>
     public IDirect AttachToWindow(string title)=>MainWindow(title).Create(true).Direct();
 
+    /// <summary>
+    /// Chooses the sessions and the settings of the suite. Sessions that only replace the desktop do not need the program, so its path
+    /// is removed and not checked.
+    /// </summary>
+    /// <returns>The sessions, or null for the executor of the caller or the desktop, and the settings to check.</returns>
+    private (IUiSessionFactory? Sessions,Settings Settings) Source()
+    {
+        bool replaced=_portable!=null && _executor==null && _sessions==null;
+        return replaced ? (_portable,_settings with {Application=null}) : (_sessions,_settings);
+    }
+
     /// <summary>Checks the settings and chooses the executor: the one of the caller, the portable runner or the desktop.</summary>
     /// <param name="attach">True for a window that is already open.</param>
     /// <returns>The suite.</returns>
     private Suite Create(bool attach)
     {
         if(_executor!=null && _sessions!=null) throw new InvalidOperationException("Choose either an executor or sessions, not both.");
-        // Sessions that only replace the desktop do not need the program, so its path is not checked.
-        bool replaced=_portable!=null && _executor==null && _sessions==null;
-        var sessions=replaced ? _portable : _sessions;
-        var settings=replaced ? _settings with {Application=null} : _settings;
+        var (sessions,settings)=Source();
         settings.Validate(attach,_executor!=null || sessions!=null);
         if(attach && _lifecycle!=null) throw new ArgumentException("An attached process cannot own a launch plan.");
         if(_executor!=null) return new(_settings,_executor);
